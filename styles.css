@@ -1,4 +1,33 @@
-/* Slash menu and "Turn into" picker */
+/* Slash menu: Obsidian's own suggestion items, with category headings between them */
+
+.quire-insert-heading {
+	padding: var(--size-4-2) var(--size-4-3) var(--size-4-1);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	color: var(--text-muted);
+}
+
+.quire-insert-heading:not(:first-child) {
+	margin-top: var(--size-4-1);
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.suggestion-item.quire-insert-item {
+	align-items: center;
+}
+
+.quire-insert-item .suggestion-icon {
+	display: flex;
+	align-items: center;
+	color: var(--text-muted);
+}
+
+.quire-prompt-error {
+	padding-bottom: var(--size-4-2);
+	font-size: var(--font-ui-small);
+}
+
+/* "Turn into" picker */
 
 .quire-slash-item {
 	display: flex;

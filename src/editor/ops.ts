@@ -804,9 +804,9 @@ const HIGHLIGHT_EMOJI: Record<string, string> = {
 /** A highlight, with or without a color emoji, whose text contains an HTML tag. */
 const HTML_HIGHLIGHT = /==(🔴|🟥|🟠|🟧|🟡|🟨|🟢|🟩|🔵|🟦|🟣|🟪)?([^=\n]*?<\/?[a-zA-Z][^>\n]*>[^=\n]*?)==/gu;
 
-/** CSS variable Obsidian uses for a highlight color; the default highlight when `color` is null. */
+/** CSS variable Obsidian uses for a highlight color; the plain highlight when `color` is null or `"default"`. */
 export function highlightVariable(color: string | null): string {
-	return color ? `--highlight-background-${color}` : "--text-highlight-bg";
+	return color && color !== "default" ? `--highlight-background-${color}` : "--text-highlight-bg";
 }
 
 /**

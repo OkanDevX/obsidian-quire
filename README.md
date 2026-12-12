@@ -17,13 +17,13 @@ Each part of Quire is a module. Open *Settings → Quire*, pick a module, and sw
 | Module | What it does | Instead of |
 | --- | --- | --- |
 | **Writing** | | |
-| [Slash menu](#slash-menu) | Type `/` to insert a block or change the current one | Obsidian's core *Slash commands* plugin, Slash Commander |
+| [Slash menu](#slash-menu) | Type `/` or click `+` to insert anything a note can hold: blocks, media, links, tables, diagrams… | Obsidian's core *Slash commands* plugin, Slash Commander |
 | [Block handles](#block-handles) | `+` and `⋮⋮` next to the block under the mouse; drag `⋮⋮` to move the block (desktop) | |
 | [Block actions](#turn-into) | Turn into, insert, duplicate and move blocks, with commands and shortcuts | |
 | **Formatting** | | |
 | Formatting | Underline, plus shortcuts for highlight and strikethrough | |
 | [Selection toolbar](#selection-toolbar) | A toolbar above selected text (desktop) | Editing Toolbar, cMenu |
-| [Colors](#colors) | Text and background colors from the toolbar and the block menu | Highlightr |
+| [Colors](#colors) | Text colors, highlights and backgrounds from one menu in the toolbar and the block menu | Highlightr |
 | **Page** | | |
 | [Covers](#covers-and-page-icons) | A cover image, color or gradient at the top of a note, with a soft fade | Pixel Banner, Banners |
 | [Page icons](#covers-and-page-icons) | An emoji, line icon or image above the note's title | |
@@ -49,11 +49,11 @@ Some of these are new to Obsidian; others already exist in Obsidian and Quire on
 
 | Feature | What Quire does | Obsidian without Quire |
 | --- | --- | --- |
-| [Slash menu](#slash-menu) | Type `/` to pick a block (heading, list, to-do, callout, toggle, code, table…) with icons and search. On an empty line it changes that line; on a line with text it adds the block below. | The core *Slash commands* plugin, off by default, lists every command in the app rather than blocks. |
+| [Slash menu](#slash-menu) | Type `/` to see everything a note can hold, by category: blocks, images, video, audio, PDFs, web embeds, links, tables, diagrams, bases, footnotes and more, with icons and search. On an empty line it changes that line; on a line with text it adds the block below. | The core *Slash commands* plugin, off by default, lists every command in the app rather than what you can insert. |
 | [Block handles](#block-handles) | Hover over a block, or click an empty line, and `+` and `⋮⋮` appear in the left margin. `+` adds a block below and opens the slash menu. `⋮⋮` opens the block menu (turn into, duplicate, move, delete); drag it to move the block anywhere in the note. | No equivalent. Blocks can only be moved by cutting and pasting, or line by line. |
-| [Selection toolbar](#selection-toolbar) | Select text and a toolbar appears above it: block type, bold, italic, underline, strikethrough, inline code, highlight, link and color. | No toolbar on desktop. The formatting commands exist, but only in the command palette and the right-click menu. |
+| [Selection toolbar](#selection-toolbar) | Select text and a toolbar appears above it: block type, bold, italic, underline, strikethrough, inline code, link, and one button for colors and highlights. | No toolbar on desktop. The formatting commands exist, but only in the command palette and the right-click menu. |
 | [Text color](#colors) | Colors selected text, or a whole block from the block menu, with the theme's colors. | No text color. |
-| [Background color](#colors) | Gives selected text, or every line of a block, a colored background. | Obsidian 1.15+ has colored highlights through its *Toggle red highlight*… commands, but no shortcut or menu for them, and nothing to color a whole block. |
+| [Highlight and background color](#colors) | Highlights selected text, or every line of a block, in the theme's highlight color or one of six colors, from the same menu as text colors. | Obsidian 1.15+ has colored highlights through its *Toggle red highlight*… commands, but no shortcut or menu for them, and nothing to color a whole block. |
 | [Turn into](#turn-into) | Changes the block under the cursor to any other type and keeps the text, from one picker, the right-click menu or a shortcut. Works on several lines at once and converts to and from callouts, toggles and code blocks. | Separate commands for headings, lists, to-dos and quotes. Nothing converts a callout or code block back to text, or a paragraph into a toggle. |
 | Underline | <kbd>Ctrl</kbd>+<kbd>U</kbd> wraps the selection, or the word at the cursor, in `<u>…</u>`. Press it again to remove it. | No underline at all: Markdown has no underline syntax, and Obsidian has no command for the `<u>` tag it can display. |
 | New line below / above | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> opens an empty line below without splitting the current one, wherever the cursor is. Lists, to-dos, numbered lists and quotes continue with the right marker. | No equivalent. <kbd>Enter</kbd> splits the line at the cursor. |
@@ -106,25 +106,32 @@ The "turn into" numbers follow Notion's layout.
 
 ## Slash menu
 
-Type `/` at the start of a line, or after a space, and keep typing to filter. <kbd>↑</kbd>/<kbd>↓</kbd> to choose, <kbd>Enter</kbd> to insert, <kbd>Esc</kbd> to close. On an empty line, a faint *Type / to insert a block* reminds you (it is not written into the note, and you can turn it off).
+Type `/` at the start of a line, or after a space, or click `+` next to a block. With nothing typed yet, the menu lists everything you can add to a note, under category headings, so you can see what Obsidian can do without looking it up. Keep typing to filter. <kbd>↑</kbd>/<kbd>↓</kbd> to choose, <kbd>Enter</kbd> to insert, <kbd>Esc</kbd> to close. On an empty line, a faint *Type / to insert a block* reminds you (it is not written into the note, and you can turn it off).
 
-| Item | Search words | Result |
+The menu is Obsidian's own suggestion list, the one links and tags use, so it takes on your theme's look. Where Obsidian has its own command for an item, the item runs it, so the result is exactly what Obsidian writes.
+
+| Category | Items | Result |
 | --- | --- | --- |
-| Text | `text`, `paragraph` | Plain paragraph |
-| Heading 1–4 | `h1` … `h4`, `heading` | `# ` … `#### ` |
-| Bulleted list | `bullet`, `ul` | `- ` |
-| Numbered list | `number`, `ol` | `1. ` |
-| To-do list | `todo`, `task`, `checkbox` | `- [ ] ` |
-| Quote | `quote` | `> ` |
-| Callout | `callout`, `note`, `info` | `> [!note]` |
-| Toggle | `toggle`, `fold`, `collapse` | Collapsed callout `> [!note]- ` |
-| Code | `code`, `fence` | Fenced code block |
-| Divider | `divider`, `hr` | `---` |
-| Table | `table` | Two-column Markdown table |
-| Math block | `math`, `latex` | `$$ … $$` |
-| Link to note | `link`, `page` | `[[ ]]` |
-| Embed note | `embed`, `image` | `![[ ]]` |
-| Today | `today`, `date` | Today's date (format in settings) |
+| **Basic blocks** | Text, Heading 1–4, Bulleted list, Numbered list, To-do list, Toggle, Quote, Callout, Divider, Code | The Markdown for that block: `# `, `- `, `1. `, `- [ ] `, `> `, `> [!note]`, `---`, a code fence… |
+| **Media** | Image, Video, Audio, PDF, File | A picker with the matching files in your vault (newest first), an *Upload from your computer* choice, and for images a web link. The file is embedded on its own line, `![[photo.png]]`; *File* adds a link. Uploads are saved where Obsidian keeps attachments. |
+| | Web embed | `![](https://…)`. YouTube and X (Twitter) links play or show inline. |
+| | Web bookmark | `[Page title](https://…)`. Quire reads the page's title for the link text. |
+| **Notes and links** | Link to note, Embed note | `[[ ]]`, `![[ ]]`, with Obsidian's note suggestions |
+| | New note | Asks for a name, creates the note where Obsidian puts new notes, and links to it |
+| | Link to heading, Link to block | `[[# ]]` and `[[^^ ]]`, which open Obsidian's heading and block search |
+| | Canvas | A picker for canvas files, embedded |
+| | Excalidraw drawing | Creates and embeds a new drawing (only when the Excalidraw plugin is on) |
+| **Advanced** | Table | Two-column Markdown table |
+| | Math block | `$$ … $$` |
+| | Mermaid diagram | A `mermaid` code block with a small flowchart to start from |
+| | Base | A `base` code block with a table view (only when the Bases core plugin is on) |
+| | Search results | A `query` code block that shows live search results |
+| | Dataview query | A `dataview` code block (only when Dataview is on) |
+| | Template | Obsidian's template picker (only when the Templates core plugin is on) |
+| | Comment | `%% %%`, text only you see while editing |
+| **Inline** | Today, Now | Today's date, or the date and time (format in settings) |
+| | Tag, Inline math, Footnote | `#`, `$ $`, and a numbered footnote with its definition at the end of the note |
+| **Callouts** | Note, Abstract, Info, To-do, Tip, Success, Question, Warning, Failure, Danger, Bug, Example, Quote | A callout of that type. These appear when you type, for example `/warn`, so the full list stays short. |
 
 Choosing a block type on an **empty line** changes that line, like in Notion. On a line **with text**, the new block opens on the line below, so nothing you wrote is lost. Inside a callout, the new line stays inside the callout.
 
@@ -174,9 +181,9 @@ Select text with the mouse or the keyboard and a toolbar appears above it:
 ![The selection toolbar, with a tooltip showing the strikethrough shortcut](docs/selection-toolbar.png)
 
 - **Block type** (for example *Text* ▾): change the block with the same choices as *Turn into*.
-- **Bold, italic, strikethrough, inline code, highlight, link:** run Obsidian's own formatting commands, so the result is exactly what Obsidian writes. A button is highlighted when the selection already has that format.
+- **Bold, italic, strikethrough, inline code, link:** run Obsidian's own formatting commands, so the result is exactly what Obsidian writes. A button is highlighted when the selection already has that format.
 - **Underline:** Quire's `<u>…</u>` underline.
-- **Color** (palette icon): text and background [colors](#colors).
+- **Color** (the underlined *A*): one menu for text colors, highlights and background [colors](#colors). It is highlighted when the selection is. With the Colors module off, a plain highlight button takes its place.
 
 Hover over a button to see its keyboard shortcut. The tooltip shows the hotkey that is really assigned: yours from *Settings → Hotkeys*, Obsidian's default, or Quire's own.
 
@@ -186,14 +193,18 @@ Block handles and the selection toolbar are desktop only: on phones and tablets,
 
 ## Colors
 
-Pick a color from the palette button in the [selection toolbar](#selection-toolbar), or from *Color* in the [block menu](#block-handles) to color every line of a block. Choose *Default* to remove a color.
+Pick a color from the *A* button in the [selection toolbar](#selection-toolbar), or from *Color* in the [block menu](#block-handles) to color every line of a block. Both open the same menu, Obsidian's own, so it takes on your theme's look:
+
+- **Last used:** the color you picked last, at the top, to apply it again in one click. *Apply last used color* is also a command, so you can give it a hotkey.
+- **Text color:** *Default* removes the color.
+- **Background:** *No background* removes it; *Highlight* is Obsidian's normal `==highlight==` in your theme's color; the six colors are Obsidian's colored highlights.
 
 ![The color menu: text colors and background colors](docs/colors.png)
 
 | | Colors | Stored as |
 | --- | --- | --- |
 | **Text color** | Gray, red, orange, yellow, green, cyan, blue, purple, pink | `<span style="color: var(--color-red)">text</span>` |
-| **Background** | Red, orange, yellow, green, blue, purple | `==🔴text==`, Obsidian's own colored highlight. On underlined or colored text: `<span style="background-color: var(--highlight-background-red)">` |
+| **Background** | Highlight, red, orange, yellow, green, blue, purple | `==text==` and `==🔴text==`, Obsidian's own highlights. On underlined or colored text: `<span style="background-color: var(--highlight-background-red)">` |
 
 Text colors use the theme's color variables, so they adapt to light and dark themes. Without Obsidian (on GitHub, for example) the text shows in its normal color. Background colors need Obsidian 1.15 or later; on older versions only text colors are offered.
 

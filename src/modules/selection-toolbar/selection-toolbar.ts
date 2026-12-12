@@ -7,7 +7,7 @@ import { type EditorState, type Extension, StateEffect, StateField, type Text } 
 import { EditorView, type PluginValue, showTooltip, type Tooltip, type TooltipView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { type App, Menu, setIcon } from "obsidian";
 import { detectBlockType, findFence, getBlockType } from "../../editor/blocks";
-import { type OpsOptions, toggleWrap, turnInto } from "../../editor/ops";
+import { hasBackgroundSpan, type OpsOptions, toggleWrap, turnInto } from "../../editor/ops";
 import { addTurnIntoItems } from "../../editor/menus";
 
 export interface ToolbarHost {
@@ -131,6 +131,7 @@ class Toolbar implements TooltipView {
 	readonly dom: HTMLElement;
 	private readonly typeLabel: HTMLElement;
 	private readonly buttons: { button: HTMLElement; spec: FormatButton }[] = [];
+	private colorButton: HTMLElement | null = null;
 
 	constructor(
 		private readonly view: EditorView,
@@ -146,7 +147,9 @@ class Toolbar implements TooltipView {
 		typeButton.addEventListener("click", () => this.openTurnIntoMenu(typeButton));
 
 		this.dom.createDiv({ cls: "quire-toolbar-separator" });
-		for (const spec of this.formatButtons()) {
+		// With colors on, highlighting is one of the choices of the color menu, so it has no button of its own.
+		const specs = this.formatButtons().filter((spec) => !(host.addColorItems && spec.id === "highlight"));
+		for (const spec of specs) {
 			const key = host.shortcut?.(spec.id);
 			const button = this.dom.createEl("button", { attr: { "aria-label": key ? `${spec.label} (${key})` : spec.label } });
 			setIcon(button, spec.icon);
@@ -156,9 +159,10 @@ class Toolbar implements TooltipView {
 
 		if (host.addColorItems) {
 			this.dom.createDiv({ cls: "quire-toolbar-separator" });
-			const colorButton = this.dom.createEl("button", { attr: { "aria-label": "Color" } });
-			setIcon(colorButton, "palette");
+			const colorButton = this.dom.createEl("button", { attr: { "aria-label": "Color and highlight" } });
+			setIcon(colorButton, "baseline");
 			colorButton.addEventListener("click", () => this.openColorMenu(colorButton));
+			this.colorButton = colorButton;
 		}
 
 		this.refresh(view.state);
@@ -172,6 +176,7 @@ class Toolbar implements TooltipView {
 		const line = state.doc.lineAt(state.selection.main.from).number;
 		this.typeLabel.setText(getBlockType(detectBlockType(state.doc, line)).name);
 		for (const { button, spec } of this.buttons) button.toggleClass("is-active", spec.active?.(state) ?? false);
+		this.colorButton?.toggleClass("is-active", wrapped(state, "==", "==") || hasBackgroundSpan(state));
 	}
 
 	private formatButtons(): FormatButton[] {

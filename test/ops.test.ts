@@ -164,6 +164,9 @@ check("plus below opens slash", "a|\nb", (v) => insertBlockWithMenu(v, 1, false)
 check("plus below list skips children", "- a|\n  - c", (v) => insertBlockWithMenu(v, 1, false), "- a\n  - c\n/|");
 check("plus above", "a\nb|", (v) => insertBlockWithMenu(v, 2, true), "a\n/|\nb");
 check("plus on an empty line opens the menu there", "a\n|\nb", (v) => insertBlockWithMenu(v, 2, false), "a\n/|\nb");
+check("plus without slash menu adds a line below", "a|\nb", (v) => insertBlockWithMenu(v, 1, false, false), "a\n|\nb");
+check("plus without slash menu adds a line above", "a\nb|", (v) => insertBlockWithMenu(v, 2, true, false), "a\n|\nb");
+check("plus without slash menu on an empty line keeps it", "a\n|\nb", (v) => insertBlockWithMenu(v, 2, false, false), "a\n|\nb");
 
 // Text color
 const red = (v: EditorView) => setTextColor(v, "--color-red");
@@ -218,6 +221,13 @@ expectEqual(
 		return show(v);
 	})(),
 	`- ${bg("blue")}[<u>Saat</u>]</span> kendi`,
+);
+
+check(
+	"plain highlight on underlined text uses the default highlight color",
+	"a <u>[word]</u> b",
+	(v) => setBackgroundSpan(v, "default"),
+	'a <u><span style="background-color: var(--text-highlight-bg)">[word]</span></u> b',
 );
 
 console.log(`${passes} passed, ${failures} failed`);

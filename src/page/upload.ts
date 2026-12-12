@@ -47,15 +47,20 @@ export async function saveImage(app: App, f: File, notePath: string, prefix: str
 		new Notice("That file is not an image.");
 		return null;
 	}
-	const ext = f.type.split("/")[1]?.replace("jpeg", "jpg").replace("svg+xml", "svg") ?? "png";
+	return saveAttachment(app, f, notePath, prefix);
+}
+
+/** Saves any file where Obsidian keeps attachments for the note. */
+export async function saveAttachment(app: App, f: File, notePath: string, prefix: string): Promise<TFile | null> {
+	const ext = f.type.split("/")[1]?.replace("jpeg", "jpg").replace("svg+xml", "svg") || "bin";
 	const base = f.name && f.name !== "image.png" ? f.name : `${prefix} ${window.moment().format("YYYY-MM-DD HHmmss")}.${ext}`;
 	const name = base.replace(/[\\/:*?"<>|#^[\]]/g, "-");
 	try {
 		const path = await app.fileManager.getAvailablePathForAttachment(name, notePath);
 		return await app.vault.createBinary(path, await f.arrayBuffer());
 	} catch (err) {
-		console.error("Quire: could not save the image", err);
-		new Notice("Could not save the image to the vault.");
+		console.error("Quire: could not save the file", err);
+		new Notice("Could not save the file to the vault.");
 		return null;
 	}
 }

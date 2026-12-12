@@ -5,6 +5,7 @@ import { importOldSettings } from "./core/import";
 import type { QuireModule } from "./core/module";
 import { QuireSettingTab } from "./core/settings-tab";
 import type { ShortcutGroup } from "./editor/keymap";
+import type { ColorMemory } from "./modules/colors/colors";
 import type { OpsOptions } from "./editor/ops";
 import { BlockActionsModule } from "./modules/block-actions";
 import { BlockHandlesModule } from "./modules/block-handles";
@@ -80,6 +81,15 @@ export default class QuirePlugin extends Plugin {
 		this.applyModules();
 		return found;
 	}
+
+	/** The last color picked in a color menu, kept across restarts. */
+	readonly colorMemory: ColorMemory = {
+		last: () => this.data.colors.lastUsed,
+		remember: (choice) => {
+			this.data.colors.lastUsed = choice;
+			void this.saveData(this.data);
+		},
+	};
 
 	opsOptions(): OpsOptions {
 		return { calloutType: this.data.general.calloutType.trim() || "note" };

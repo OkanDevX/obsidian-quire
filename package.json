@@ -1,6 +1,6 @@
 {
   "name": "obsidian-quire",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Notion-style editing for Obsidian in one modular plugin: slash menu, block handles, selection toolbar, colors, covers and page icons.",
   "main": "main.js",
   "private": true,

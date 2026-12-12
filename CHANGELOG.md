@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- **The slash menu shows everything a note can hold.** With nothing typed, it lists 38 items under category headings: basic blocks, media, notes and links, advanced blocks and inline items. New items: Image, Video, Audio, PDF, File, Web embed, Web bookmark, New note, Link to heading, Link to block, Canvas, Mermaid diagram, Base, Search results, Comment, Now, Tag, Inline math and Footnote. Template, Excalidraw drawing and Dataview query appear when their plugin is on, and a callout of every type is found by typing its name, for example `/warn`.
+- **Media picker.** Image, Video, Audio, PDF, File and Canvas open a picker with the matching files in the vault, newest first, and a choice to upload one from the computer (and, for images, to embed a web link).
+- **The slash menu is drawn with Obsidian's own suggestion style**, like link and tag suggestions, so it follows the theme. Items show their Markdown on the right, as Notion shows its shortcuts.
+- Where Obsidian has a command for an item (footnote, comment, tag, inline math, template), the item runs it.
+- **One button for colors and highlights.** The selection toolbar's highlight and color buttons are now one *A* button. Its menu has *Last used* at the top, then text colors, then backgrounds: *No background*, *Highlight* (Obsidian's plain `==highlight==`) and the six colors. The block menu's *Color* uses the same menu.
+- New command: **Apply last used color**.
+
 ## 0.1.0
 
 First release of Quire. It brings Blockwise 0.4.1 and Canopy 0.2.0 together in one plugin, with the same features.

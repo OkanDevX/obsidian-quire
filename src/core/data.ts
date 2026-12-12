@@ -4,6 +4,7 @@
  * frontmatter.
  */
 
+import type { ColorChoice } from "../modules/colors/colors";
 import { DEFAULT_PAGE_SETTINGS, type PageSettings } from "../page/settings";
 
 export const MODULE_IDS = [
@@ -39,6 +40,10 @@ export interface QuireData {
 	formatting: {
 		shortcuts: boolean;
 	};
+	colors: {
+		/** The last color picked, offered first in the color menu. */
+		lastUsed: ColorChoice | null;
+	};
 	page: PageSettings;
 	/** Set once the settings of Blockwise and Canopy have been looked for and copied. */
 	imported: boolean;
@@ -50,6 +55,7 @@ export const DEFAULT_DATA: QuireData = {
 	slashMenu: { emptyLineHint: true, dateFormat: "YYYY-MM-DD" },
 	blockActions: { blockShortcuts: true, turnIntoShortcuts: true },
 	formatting: { shortcuts: true },
+	colors: { lastUsed: null },
 	page: DEFAULT_PAGE_SETTINGS,
 	imported: false,
 };
@@ -63,6 +69,7 @@ export function withDefaults(saved: Partial<QuireData> | null): QuireData {
 	data.slashMenu = { ...data.slashMenu, ...saved.slashMenu };
 	data.blockActions = { ...data.blockActions, ...saved.blockActions };
 	data.formatting = { ...data.formatting, ...saved.formatting };
+	data.colors = { ...data.colors, ...saved.colors };
 	data.page = { ...data.page, ...saved.page };
 	data.imported = saved.imported ?? false;
 	return data;

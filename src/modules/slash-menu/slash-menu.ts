@@ -1,5 +1,11 @@
 /**
- * The slash menu: type `/` to insert a block or change the current one.
+ * The slash menu: type `/` (or click `+` next to a block) to insert anything a
+ * note can hold, or change the current block.
+ *
+ * It is Obsidian's own editor suggest, drawn with Obsidian's suggestion
+ * classes, so it looks like the link and tag suggestions and follows the
+ * theme. With nothing typed yet it lists every item under category headings;
+ * typing filters the list and ranks the best matches first.
  */
 
 import {
@@ -8,107 +14,31 @@ import {
 	EditorSuggest,
 	type EditorSuggestContext,
 	type EditorSuggestTriggerInfo,
-	moment,
 	setIcon,
 	type TFile,
 } from "obsidian";
-import type { EditorView } from "@codemirror/view";
-import { BLOCK_TYPES, findFence } from "../../editor/blocks";
-import { insertInline, insertSnippet, prepareBlockLine, turnInto } from "../../editor/ops";
+import { findFence } from "../../editor/blocks";
 import { getEditorView } from "../../editor/editor-view";
 import type QuirePlugin from "../../main";
-
-export interface SlashItem {
-	id: string;
-	name: string;
-	description: string;
-	icon: string;
-	aliases: string[];
-	run: (view: EditorView) => void;
-}
+import { buildInsertItems, INSERT_CATEGORIES, type InsertItem } from "./items";
 
 /** `/` at the start of a line or after a space or bracket, then up to 24 non-space characters. */
 const TRIGGER_RE = /(?:^|[\s([{])\/([^\s/]{0,24})$/;
-const TABLE = "| Column 1 | Column 2 |\n| --- | --- |\n|  |  |";
 
-export class SlashMenu extends EditorSuggest<SlashItem> {
-	private readonly items: SlashItem[];
+export class SlashMenu extends EditorSuggest<InsertItem> {
+	private readonly items: InsertItem[];
+	/** Items that start a category in the current list, which get a heading above them. */
+	private groupStarts = new Set<InsertItem>();
 
 	constructor(private readonly plugin: QuirePlugin) {
 		super(plugin.app);
-		this.limit = 50;
-		this.items = this.buildItems();
+		this.limit = 200;
+		this.items = buildInsertItems();
 		this.setInstructions([
 			{ command: "↑↓", purpose: "to navigate" },
 			{ command: "↵", purpose: "to insert" },
 			{ command: "esc", purpose: "to dismiss" },
 		]);
-	}
-
-	private buildItems(): SlashItem[] {
-		const options = () => this.plugin.opsOptions();
-		const blocks: SlashItem[] = BLOCK_TYPES.map((type) => ({
-			id: type.id,
-			name: type.name,
-			description: type.description,
-			icon: type.icon,
-			aliases: type.aliases,
-			run: (view) => {
-				prepareBlockLine(view);
-				turnInto(view, type.id, options());
-			},
-		}));
-		const inserts: SlashItem[] = [
-			{
-				id: "divider",
-				name: "Divider",
-				description: "Visually divide blocks",
-				icon: "minus",
-				aliases: ["hr", "line", "separator", "---"],
-				run: (view) => insertSnippet(view, "---", { blankLineBefore: true, lineAfter: true }),
-			},
-			{
-				id: "table",
-				name: "Table",
-				description: "Markdown table with two columns",
-				icon: "table",
-				aliases: ["grid"],
-				run: (view) => insertSnippet(view, TABLE, { blankLineBefore: true, cursor: 2, selectLength: "Column 1".length }),
-			},
-			{
-				id: "math",
-				name: "Math block",
-				description: "LaTeX equation on its own line",
-				icon: "sigma",
-				aliases: ["equation", "latex", "tex", "$$"],
-				run: (view) => insertSnippet(view, "$$\n\n$$", { cursor: 3 }),
-			},
-			{
-				id: "link",
-				name: "Link to note",
-				description: "Link to another note in the vault",
-				icon: "link",
-				aliases: ["wikilink", "page", "mention", "[["],
-				run: (view) => insertInline(view, "[[]]", -2),
-			},
-			{
-				id: "embed",
-				name: "Embed note",
-				description: "Show another note, image or file inline",
-				icon: "file-input",
-				aliases: ["transclude", "image", "file", "![["],
-				run: (view) => insertInline(view, "![[]]", -2),
-			},
-			{
-				id: "today",
-				name: "Today",
-				description: "Insert today's date",
-				icon: "calendar",
-				aliases: ["date", "now"],
-				run: (view) => insertInline(view, moment().format(this.plugin.data.slashMenu.dateFormat || "YYYY-MM-DD")),
-			},
-		];
-		return [...blocks, ...inserts];
 	}
 
 	onTrigger(cursor: EditorPosition, editor: Editor, _file: TFile | null): EditorSuggestTriggerInfo | null {
@@ -129,40 +59,80 @@ export class SlashMenu extends EditorSuggest<SlashItem> {
 		};
 	}
 
-	getSuggestions(context: EditorSuggestContext): SlashItem[] {
+	getSuggestions(context: EditorSuggestContext): InsertItem[] {
+		const available = this.items.filter((item) => item.available?.(this.app) ?? true);
 		const query = context.query.toLowerCase();
-		if (!query) return this.items;
-		const scored: { item: SlashItem; score: number }[] = [];
-		for (const item of this.items) {
-			const words = [item.name.toLowerCase(), item.id, ...item.aliases.map((a) => a.toLowerCase())];
-			let score = -1;
-			if (words.some((w) => w === query)) score = 3;
-			else if (words.some((w) => w.startsWith(query))) score = 2;
-			else if (item.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(query))) score = 1;
-			else if (words.some((w) => w.includes(query))) score = 0;
-			if (score >= 0) scored.push({ item, score });
+		if (!query) {
+			const list = INSERT_CATEGORIES.flatMap((c) => available.filter((item) => item.category === c.id && !item.searchOnly));
+			this.groupStarts = new Set(list.filter((item, i) => i === 0 || list[i - 1].category !== item.category));
+			return list;
 		}
-		return scored.sort((a, b) => b.score - a.score).map((s) => s.item);
+		this.groupStarts = new Set();
+		return rank(available, query);
 	}
 
-	renderSuggestion(item: SlashItem, el: HTMLElement): void {
-		el.addClass("quire-slash-item");
-		setIcon(el.createDiv({ cls: "quire-slash-icon" }), item.icon);
-		const text = el.createDiv({ cls: "quire-slash-text" });
-		text.createDiv({ cls: "quire-slash-name", text: item.name });
-		text.createDiv({ cls: "quire-slash-description", text: item.description });
+	renderSuggestion(item: InsertItem, el: HTMLElement): void {
+		el.addClass("mod-complex", "quire-insert-item");
+		setIcon(el.createDiv({ cls: "suggestion-icon" }).createSpan({ cls: "suggestion-flair" }), item.icon);
+		el.createDiv({ cls: "suggestion-content" }).createDiv({ cls: "suggestion-title", text: item.name });
+		if (item.hint) el.createDiv({ cls: "suggestion-aux" }).createEl("kbd", { cls: "suggestion-hotkey", text: item.hint });
+		if (this.groupStarts.has(item)) this.addHeading(el, item);
 	}
 
-	selectSuggestion(item: SlashItem, _evt: MouseEvent | KeyboardEvent): void {
+	selectSuggestion(item: InsertItem, _evt: MouseEvent | KeyboardEvent): void {
 		const context = this.context;
 		if (!context) return;
-		const { editor, start, end } = context;
+		const { editor, start, end, file } = context;
 		editor.replaceRange("", start, end);
 		editor.setCursor(start);
 		this.close();
 		const view = getEditorView(editor);
-		if (view) item.run(view);
+		if (!view) return;
+		item.run({
+			app: this.app,
+			view,
+			file,
+			options: this.plugin.opsOptions(),
+			dateFormat: this.plugin.data.slashMenu.dateFormat || "YYYY-MM-DD",
+		});
 	}
+
+	/**
+	 * Puts a category heading above the item. The heading sits between the
+	 * items, outside them, so it is never selected and keyboard navigation
+	 * skips it.
+	 */
+	private addHeading(el: HTMLElement, item: InsertItem): void {
+		const name = INSERT_CATEGORIES.find((c) => c.id === item.category)?.name ?? "";
+		const place = () => {
+			const parent = el.parentElement;
+			if (!parent) return false;
+			const heading = createDiv({ cls: "quire-insert-heading", text: name });
+			parent.insertBefore(heading, el);
+			return true;
+		};
+		// Obsidian adds the item to the list before or right after rendering it.
+		if (!place()) window.setTimeout(place, 0);
+	}
+}
+
+/** Items that match `query`, best first: exact word, then word start, then anywhere. */
+function rank(items: InsertItem[], query: string): InsertItem[] {
+	const scored: { item: InsertItem; score: number; index: number }[] = [];
+	items.forEach((item, index) => {
+		const name = item.name.toLowerCase();
+		const words = [name, item.id, ...item.aliases.map((a) => a.toLowerCase())];
+		let score = -1;
+		if (words.some((w) => w === query)) score = 4;
+		else if (name.startsWith(query)) score = 3;
+		else if (words.some((w) => w.startsWith(query))) score = 2;
+		else if (name.split(/\s+/).some((w) => w.startsWith(query))) score = 1;
+		else if (words.some((w) => w.includes(query))) score = 0;
+		// Callout variants only lead when the query names them.
+		if (score >= 0 && item.searchOnly && score < 2) score = -1;
+		if (score >= 0) scored.push({ item, score, index });
+	});
+	return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((s) => s.item);
 }
 
 function inFrontmatter(editor: Editor, line: number): boolean {

@@ -62,6 +62,18 @@ export function supportsBackgroundColors(view: EditorView): boolean {
 	return highlighter(view) !== null;
 }
 
+/** A color picked from the menu: a text color, or a background. */
+export type ColorChoice =
+	| { kind: "text"; cssVar: string | null }
+	/** `null` removes the background; `"default"` is Obsidian's plain `==highlight==`. */
+	| { kind: "background"; color: string | null };
+
+/** Where the menu reads and stores the last color used. */
+export interface ColorMemory {
+	last(): ColorChoice | null;
+	remember(choice: ColorChoice): void;
+}
+
 interface ColorTarget {
 	text(cssVar: string | null): void;
 	/** Sets the background to a highlight color, or removes it when `color` is null. */
@@ -74,15 +86,22 @@ function removeHighlight(editor: HighlightEditor): void {
 	if (editor.isSelectionHighlighted?.() ?? true) editor.toggleHighlight();
 }
 
+/** Gives the selection Obsidian's highlight in `color`, or its plain highlight for `"default"`. */
+function setHighlight(editor: HighlightEditor, color: string): void {
+	if (color !== "default") return editor.toggleHighlight(color);
+	// Toggling without a color would remove a colored highlight, so remove it first.
+	if (editor.isSelectionHighlighted?.()) editor.toggleHighlight();
+	editor.toggleHighlight();
+}
+
 /** Lines the selection covers. */
 function selectedLines(view: EditorView): { from: number; to: number } {
 	const { doc, selection } = view.state;
 	return { from: doc.lineAt(selection.main.from).number, to: doc.lineAt(selection.main.to).number };
 }
 
-/** Color items for the selected text. */
-export function addSelectionColorItems(menu: Menu, view: EditorView): void {
-	addColorItems(menu, view, {
+function selectionTarget(view: EditorView): ColorTarget {
+	return {
 		text: (cssVar) => setTextColor(view, cssVar),
 		background: (editor, color) => {
 			// Repair highlights Obsidian cannot show first, so the new color replaces them.
@@ -95,23 +114,20 @@ export function addSelectionColorItems(menu: Menu, view: EditorView): void {
 				return;
 			}
 			if (color === null) return removeHighlight(editor);
-			editor.toggleHighlight(color);
+			setHighlight(editor, color);
 			const lines = selectedLines(view);
 			fixHighlightsInLines(view, lines.from, lines.to);
 		},
-	});
+	};
 }
 
-/** Color items for a whole block. */
-export function addBlockColorItems(menu: Menu, view: EditorView, block: LineRange): void {
-	const ranges = blockContentRanges(view.state.doc, block);
-	if (ranges.length === 0) return;
+function blockTarget(view: EditorView, block: LineRange): ColorTarget {
 	const select = () => {
 		const current = blockContentRanges(view.state.doc, block);
 		if (current.length === 0) return;
 		view.dispatch({ selection: EditorSelection.range(current[0].from, current[current.length - 1].to) });
 	};
-	addColorItems(menu, view, {
+	return {
 		text: (cssVar) => setBlockTextColor(view, block, cssVar),
 		background: (editor, color) => {
 			fixHighlightsInLines(view, block.start, block.end);
@@ -126,50 +142,91 @@ export function addBlockColorItems(menu: Menu, view: EditorView, block: LineRang
 			}
 			select();
 			if (color === null) return removeHighlight(editor);
-			editor.toggleHighlight(color);
+			setHighlight(editor, color);
 			fixHighlightsInLines(view, block.start, block.end);
 		},
-	});
+	};
 }
 
-function addColorItems(menu: Menu, view: EditorView, target: ColorTarget): void {
-	addLabel(menu, "Text color");
-	for (const color of TEXT_COLORS) {
+function apply(view: EditorView, target: ColorTarget, choice: ColorChoice): boolean {
+	if (choice.kind === "text") {
+		target.text(choice.cssVar);
+		return true;
+	}
+	const editor = highlighter(view);
+	if (!editor) return false;
+	target.background(editor, choice.color);
+	return true;
+}
+
+/** Applies a color to the selected text, as the menu would. */
+export function applySelectionColor(view: EditorView, choice: ColorChoice): boolean {
+	return apply(view, selectionTarget(view), choice);
+}
+
+/** Color items for the selected text. */
+export function addSelectionColorItems(menu: Menu, view: EditorView, memory?: ColorMemory): void {
+	addColorItems(menu, view, selectionTarget(view), memory);
+}
+
+/** Color items for a whole block. */
+export function addBlockColorItems(menu: Menu, view: EditorView, block: LineRange, memory?: ColorMemory): void {
+	if (blockContentRanges(view.state.doc, block).length === 0) return;
+	addColorItems(menu, view, blockTarget(view, block), memory);
+}
+
+/** Choices that only remove a color are not worth repeating, so they are not remembered. */
+function isRemoval(choice: ColorChoice): boolean {
+	return choice.kind === "text" ? choice.cssVar === null : choice.color === null;
+}
+
+function capitalize(text: string): string {
+	return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Menu title, icon and icon tint of a choice. */
+function describe(choice: ColorChoice): { title: string; icon: string; tint: string | null } {
+	if (choice.kind === "text") {
+		const color = TEXT_COLORS.find((c) => c.cssVar === choice.cssVar);
+		return { title: `${color?.name ?? "Default"} text`, icon: "baseline", tint: choice.cssVar ? `var(${choice.cssVar})` : null };
+	}
+	if (choice.color === null) return { title: "No background", icon: "eraser", tint: null };
+	if (choice.color === "default") return { title: "Highlight", icon: "highlighter", tint: null };
+	return { title: `${capitalize(choice.color)} background`, icon: "highlighter", tint: `var(--color-${choice.color})` };
+}
+
+function addColorItems(menu: Menu, view: EditorView, target: ColorTarget, memory?: ColorMemory): void {
+	const editor = highlighter(view);
+	const pick = (choice: ColorChoice) => {
+		apply(view, target, choice);
+		if (memory && !isRemoval(choice)) memory.remember(choice);
+		view.focus();
+	};
+	const addChoice = (choice: ColorChoice, title?: string) =>
 		menu.addItem((item) => {
-			item.setTitle(color.name)
-				.setIcon("baseline")
-				.onClick(() => {
-					target.text(color.cssVar);
-					view.focus();
-				});
-			tintIcon(item, color.cssVar ? `var(${color.cssVar})` : null);
+			const look = describe(choice);
+			item.setTitle(title ?? look.title)
+				.setIcon(look.icon)
+				.onClick(() => pick(choice));
+			tintIcon(item, look.tint);
 		});
+
+	const last = memory?.last();
+	if (last && (last.kind === "text" || editor)) {
+		addLabel(menu, "Last used");
+		addChoice(last);
+		menu.addSeparator();
 	}
 
-	const editor = highlighter(view);
+	addLabel(menu, "Text color");
+	for (const color of TEXT_COLORS) addChoice({ kind: "text", cssVar: color.cssVar }, color.name);
+
 	if (!editor) return;
 	menu.addSeparator();
 	addLabel(menu, "Background");
-	menu.addItem((item) =>
-		item
-			.setTitle("Default")
-			.setIcon("highlighter")
-			.onClick(() => {
-				target.background(editor, null);
-				view.focus();
-			}),
-	);
-	for (const color of BACKGROUND_COLORS) {
-		menu.addItem((item) => {
-			item.setTitle(color[0].toUpperCase() + color.slice(1))
-				.setIcon("highlighter")
-				.onClick(() => {
-					target.background(editor, color);
-					view.focus();
-				});
-			tintIcon(item, `var(--color-${color})`);
-		});
-	}
+	addChoice({ kind: "background", color: null });
+	addChoice({ kind: "background", color: "default" });
+	for (const color of BACKGROUND_COLORS) addChoice({ kind: "background", color }, capitalize(color));
 }
 
 /** Colors a menu item's icon. Menu items do not expose their icon element in Obsidian's types. */

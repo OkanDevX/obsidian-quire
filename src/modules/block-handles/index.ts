@@ -26,7 +26,7 @@ export class BlockHandlesModule extends QuireModule {
 				addBlockColorItems: colors
 					? (menu, view, block) => {
 							if (blockContentRanges(view.state.doc, block).length === 0) return;
-							addSubmenu(menu, "Color", "palette", (submenu) => addBlockColorItems(submenu, view, block));
+							addSubmenu(menu, "Color", "baseline", (submenu) => addBlockColorItems(submenu, view, block, this.plugin.colorMemory));
 						}
 					: undefined,
 			}),
