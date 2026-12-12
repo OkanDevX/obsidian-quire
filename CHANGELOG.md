@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- **Fixed:** <kbd>Ctrl</kbd>+<kbd>X</kbd> did not cut selected text while the Block selection module was on. Its shortcut for cutting selected blocks blocked the key's normal action even when no blocks were selected. Now it only acts on a block selection, and cuts text as usual otherwise.
+
 ## 0.6.0
 
 - **New module: Block selection.** Drag from the margin to select several blocks with a rectangle, as in Notion, or press <kbd>Esc</kbd> to select the block under the cursor. Selected blocks are highlighted one by one, and:

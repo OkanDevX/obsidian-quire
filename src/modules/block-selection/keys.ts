@@ -118,8 +118,10 @@ export function blockSelectionKeys(options: BlockKeysOptions): Extension {
 				{ key: "Escape", run: escape },
 				{ key: "Backspace", run: withSelection((view) => deleteBlock(view)) },
 				{ key: "Delete", run: withSelection((view) => deleteBlock(view)) },
-				{ key: "Mod-x", run: cut, preventDefault: true },
-				{ key: "Mod-Shift-d", run: duplicate, preventDefault: true },
+				// No preventDefault here: it would block the key even when there is no block selection,
+				// and Ctrl+X would stop cutting text. A command that runs prevents the default itself.
+				{ key: "Mod-x", run: cut },
+				{ key: "Mod-Shift-d", run: duplicate },
 				{ key: "Tab", run: indent(false) },
 				{ key: "Shift-Tab", run: indent(true) },
 				{ key: "ArrowDown", run: moveSelection(1) },

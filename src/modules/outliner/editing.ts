@@ -36,8 +36,8 @@ export function stickyListCursor(): Extension {
 export function zoomKeys(): Extension {
 	return Prec.high(
 		keymap.of([
-			{ key: "Mod-.", run: zoomIn, preventDefault: true },
-			{ key: "Mod-Shift-.", run: zoomOut, preventDefault: true },
+			{ key: "Mod-.", run: zoomIn },
+			{ key: "Mod-Shift-.", run: zoomOut },
 		]),
 	);
 }
