@@ -908,8 +908,29 @@ body.quire-hide-properties .metadata-container:has(.metadata-property):not(
 	height: 22px;
 }
 
-.quire-sentinel {
-	height: 1px;
+/* Emoji and icon grids draw only the rows in view (see virtual-grid.ts) */
+
+.quire-virtual-spacer {
+	position: relative;
+}
+
+.quire-virtual-row {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	box-sizing: border-box;
+}
+
+.quire-virtual-row.is-cells {
+	display: grid;
+}
+
+.quire-virtual-row.quire-section-title {
+	display: flex;
+	align-items: flex-end;
+	margin: 0;
+	padding-bottom: 8px;
 }
 
 .quire-setting-value {

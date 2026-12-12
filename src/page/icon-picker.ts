@@ -3,6 +3,7 @@ import { ICON_COLORS, iconColorCss, LUCIDE_PREFIX, linkValue } from "./cover-sou
 import { EMOJI, type EmojiRow } from "./emoji-data";
 import type { PageHeader } from "./page-header";
 import { pastedImage, renderDropZone, saveImage } from "./upload";
+import { type GridEntry, VirtualGrid } from "./virtual-grid";
 
 type Tab = "emoji" | "icons" | "upload";
 
@@ -34,7 +35,10 @@ const TONE_SAMPLE = EMOJI.find((e) => e[0] === "👋") as EmojiRow;
 const HIDDEN_ON_WINDOWS = /[\u{1F1E6}-\u{1F1FF}\u{E0061}-\u{E007A}]/u;
 const EMOJI_LIST = Platform.isWin ? EMOJI.filter((e) => !HIDDEN_ON_WINDOWS.test(e[0])) : EMOJI;
 
-const ICON_PAGE = 240;
+interface EmojiCell {
+	value: string;
+	name: string;
+}
 
 /** What an icon is picked for: a note's page icon, a folder, any other file. */
 export interface IconTarget {
@@ -50,7 +54,8 @@ export interface IconTarget {
 export class IconPickerModal extends Modal {
 	private bodyEl!: HTMLElement;
 	private readonly tabButtons = new Map<Tab, HTMLElement>();
-	private observer: IntersectionObserver | null = null;
+	/** The grid of the tab on show, dropped when the tab changes. */
+	private grid: VirtualGrid<EmojiCell> | VirtualGrid<string> | null = null;
 
 	constructor(
 		app: App,
@@ -94,13 +99,14 @@ export class IconPickerModal extends Modal {
 	}
 
 	onClose(): void {
-		this.observer?.disconnect();
+		this.grid?.destroy();
+		this.grid = null;
 		this.contentEl.empty();
 	}
 
 	private show(tab: Tab): void {
-		this.observer?.disconnect();
-		this.observer = null;
+		this.grid?.destroy();
+		this.grid = null;
 		for (const [id, button] of this.tabButtons) button.toggleClass("is-active", id === tab);
 		this.bodyEl.empty();
 		if (tab === "emoji") this.renderEmoji();
@@ -131,43 +137,44 @@ export class IconPickerModal extends Modal {
 		const tonePopover = this.bodyEl.createDiv({ cls: "quire-tone-popover" });
 		tonePopover.hide();
 
+		const empty = scroll.createDiv({ cls: "quire-empty", text: "No emoji match." });
+		empty.hide();
+
 		const tone = () => this.header.settings.skinTone;
 		const glyph = (row: EmojiRow) => (tone() > 0 && row[4] ? row[4][tone() - 1] : row[0]);
-		const sections = new Map<number, HTMLElement>();
+		const cell = (row: EmojiRow): EmojiCell => ({ value: glyph(row), name: row[1] });
 
-		const grid = (parent: HTMLElement, rows: EmojiRow[]) => {
-			const el = parent.createDiv({ cls: "quire-emoji-grid" });
-			for (const row of rows) {
-				const value = glyph(row);
-				const b = el.createEl("button", { cls: "quire-emoji", text: value, attr: { "aria-label": row[1] } });
-				b.addEventListener("click", () => void this.choose(value));
-			}
-		};
+		const grid = new VirtualGrid<EmojiCell>(scroll, {
+			minCell: 38,
+			cellHeight: 38,
+			gap: 2,
+			headingHeight: 30,
+			cellClass: "quire-emoji",
+			renderCell: (item, el) => {
+				el.setText(item.value);
+				if (item.name) el.setAttr("aria-label", item.name);
+			},
+			onPick: (item) => void this.choose(item.value),
+		});
+		this.grid = grid;
 
-		const renderAll = () => {
-			scroll.empty();
-			sections.clear();
+		const allEntries = (): GridEntry<EmojiCell>[] => {
+			const entries: GridEntry<EmojiCell>[] = [];
 			const recent = this.header.settings.recentIcons.filter(isEmoji);
 			if (recent.length) {
-				scroll.createDiv({ cls: "quire-section-title", text: "Recent" });
-				const el = scroll.createDiv({ cls: "quire-emoji-grid" });
-				for (const value of recent) {
-					const b = el.createEl("button", { cls: "quire-emoji", text: value });
-					b.addEventListener("click", () => void this.choose(value));
-				}
+				entries.push({ heading: "Recent" });
+				for (const value of recent) entries.push({ item: { value, name: "" } });
 			}
 			for (const group of GROUPS) {
 				const rows = EMOJI_LIST.filter((e) => e[3] === group.id);
 				if (!rows.length) continue;
-				const section = scroll.createDiv({ cls: "quire-emoji-section" });
-				section.createDiv({ cls: "quire-section-title", text: group.name });
-				grid(section, rows);
-				sections.set(group.id, section);
+				entries.push({ heading: group.name, id: String(group.id) });
+				for (const row of rows) entries.push({ item: cell(row) });
 			}
+			return entries;
 		};
 
-		const renderSearch = (query: string) => {
-			scroll.empty();
+		const searchEntries = (query: string): GridEntry<EmojiCell>[] => {
 			const q = query.toLowerCase();
 			const words = q.split(/\s+/).filter(Boolean);
 			// Matches in the emoji's name come before matches in its keywords.
@@ -179,32 +186,25 @@ export class IconPickerModal extends Modal {
 				const haystack = e[2].toLowerCase();
 				return words.every((w) => haystack.includes(w)) ? 3 : -1;
 			};
-			const rows = EMOJI_LIST.map((e) => [rank(e), e] as const)
+			return EMOJI_LIST.map((e) => [rank(e), e] as const)
 				.filter(([r]) => r >= 0)
 				.sort((a, b) => a[0] - b[0])
-				.map(([, e]) => e);
-			if (!rows.length) {
-				scroll.createDiv({ cls: "quire-empty", text: "No emoji match." });
-				return;
-			}
-			grid(scroll, rows);
+				.map(([, e]) => ({ item: cell(e) }));
 		};
 
 		const refresh = () => {
 			toneButton.setText(glyph(TONE_SAMPLE));
 			const q = search.value.trim();
 			nav.toggleClass("is-hidden", !!q);
-			if (q) renderSearch(q);
-			else renderAll();
+			const entries = q ? searchEntries(q) : allEntries();
+			empty.toggle(entries.length === 0);
+			grid.setEntries(entries);
 		};
 
 		for (const group of GROUPS) {
 			const b = nav.createEl("button", { cls: "quire-nav-button", attr: { "aria-label": group.name } });
 			setIcon(b, group.icon);
-			b.addEventListener("click", () => {
-				const section = sections.get(group.id);
-				if (section) scroll.scrollTo({ top: section.offsetTop - scroll.offsetTop, behavior: "smooth" });
-			});
+			b.addEventListener("click", () => grid.scrollToHeading(String(group.id)));
 		}
 
 		for (let t = 0; t <= 5; t++) {
@@ -226,7 +226,8 @@ export class IconPickerModal extends Modal {
 		search.addEventListener("keydown", (e) => {
 			if (e.key !== "Enter") return;
 			e.preventDefault();
-			scroll.querySelector<HTMLElement>("button.quire-emoji")?.click();
+			const first = grid.firstItem();
+			if (first) void this.choose(first.value);
 		});
 
 		refresh();
@@ -269,60 +270,48 @@ export class IconPickerModal extends Modal {
 		scroll.style.setProperty("--quire-pick-color", colorCss());
 
 		const pick = (name: string) => void this.choose(`${LUCIDE_PREFIX}${name}`, color === "default" ? null : color);
-		const tile = (parent: HTMLElement, name: string) => {
-			const b = parent.createEl("button", { cls: "quire-line-icon", attr: { "aria-label": name.replace(/-/g, " ") } });
-			setIcon(b, `lucide-${name}`);
-			b.addEventListener("click", () => pick(name));
-		};
+		const empty = scroll.createDiv({ cls: "quire-empty", text: "No icons match." });
+		empty.hide();
+		const grid = new VirtualGrid<string>(scroll, {
+			minCell: 40,
+			cellHeight: 40,
+			gap: 2,
+			headingHeight: 30,
+			cellClass: "quire-line-icon",
+			renderCell: (name, el) => {
+				el.setAttr("aria-label", name.replace(/-/g, " "));
+				setIcon(el, `lucide-${name}`);
+			},
+			onPick: pick,
+		});
+		this.grid = grid;
 
 		const render = () => {
-			this.observer?.disconnect();
-			scroll.empty();
 			const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 			const list = words.length ? all.filter((n) => words.every((w) => n.includes(w))) : all;
-
+			const entries: GridEntry<string>[] = [];
 			if (!words.length) {
 				const recent = this.header.settings.recentIcons
 					.filter((v) => v.startsWith(LUCIDE_PREFIX))
 					.map((v) => v.slice(LUCIDE_PREFIX.length))
 					.filter((n) => all.includes(n));
 				if (recent.length) {
-					scroll.createDiv({ cls: "quire-section-title", text: "Recent" });
-					const el = scroll.createDiv({ cls: "quire-line-grid" });
-					for (const n of recent) tile(el, n);
-					scroll.createDiv({ cls: "quire-section-title", text: "All icons" });
+					entries.push({ heading: "Recent" });
+					for (const n of recent) entries.push({ item: n });
+					entries.push({ heading: "All icons" });
 				}
 			}
-			if (!list.length) {
-				scroll.createDiv({ cls: "quire-empty", text: "No icons match." });
-				return;
-			}
-
-			// Draw the icons a page at a time as the list scrolls; drawing all of
-			// them at once makes the picker slow to open.
-			const grid = scroll.createDiv({ cls: "quire-line-grid" });
-			const sentinel = scroll.createDiv({ cls: "quire-sentinel" });
-			let shown = 0;
-			const more = () => {
-				for (const n of list.slice(shown, shown + ICON_PAGE)) tile(grid, n);
-				shown += ICON_PAGE;
-				if (shown >= list.length) {
-					this.observer?.disconnect();
-					sentinel.remove();
-				}
-			};
-			more();
-			this.observer = new IntersectionObserver((entries) => {
-				if (entries.some((e) => e.isIntersecting)) more();
-			}, { root: scroll, rootMargin: "300px" });
-			this.observer.observe(sentinel);
+			for (const n of list) entries.push({ item: n });
+			empty.toggle(list.length === 0);
+			grid.setEntries(entries);
 		};
 
 		search.addEventListener("input", render);
 		search.addEventListener("keydown", (e) => {
 			if (e.key !== "Enter") return;
 			e.preventDefault();
-			scroll.querySelector<HTMLElement>("button.quire-line-icon")?.click();
+			const first = grid.firstItem();
+			if (first) pick(first);
 		});
 		render();
 		window.setTimeout(() => search.focus(), 0);

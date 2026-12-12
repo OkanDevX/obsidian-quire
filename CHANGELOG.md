@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- **The icon picker is much faster.** The Emoji and Icons tabs now draw only the rows in view instead of every one of about 1,900 emoji or icons, so the picker opens, searches and scrolls without stutter. Opening the Emoji tab went from about 60 ms to 12 ms of work, and it keeps about 200 elements in the page instead of 1,600.
+
 ## 0.3.0
 
 - **New module: File icons.** Icons for notes, folders and other files in the file explorer, in tabs and in front of links (Live Preview and Reading view). It replaces Iconize, and the settings warn when Iconize is also on.
