@@ -14,7 +14,11 @@ import { CoversModule } from "./modules/covers";
 import { FormattingModule } from "./modules/formatting";
 import { FileIconsModule } from "./modules/file-icons";
 import { OutlinerModule } from "./modules/outliner";
+import { ButtonsModule, BUTTON_LANGUAGE } from "./modules/buttons";
+import { ColumnsModule } from "./modules/columns";
+import { CustomCommandsModule } from "./modules/custom-commands";
 import { PageIconsModule } from "./modules/page-icons";
+import type { InsertItem } from "./modules/slash-menu/items";
 import { SelectionToolbarModule } from "./modules/selection-toolbar";
 import { SlashMenuModule } from "./modules/slash-menu";
 import { SlashMenu } from "./modules/slash-menu/slash-menu";
@@ -50,14 +54,42 @@ export default class QuirePlugin extends Plugin {
 			new ColorsModule(this),
 			new CoversModule(this),
 			new PageIconsModule(this),
+			new ColumnsModule(this),
+			new ButtonsModule(this),
 			new FileIconsModule(this),
+			new CustomCommandsModule(this),
 		];
 
 		this.registerEditorExtension(this.editorExtensions);
 		this.registerEditorSuggest(new SlashMenu(this));
+		// Obsidian cannot unregister a code block, so it is registered once; the module draws plain code while it is off.
+		this.registerMarkdownCodeBlockProcessor(BUTTON_LANGUAGE, (source, el, ctx) => {
+			const buttons = this.modules.find((m): m is ButtonsModule => m instanceof ButtonsModule);
+			buttons?.render(source, el, ctx);
+		});
 		this.settingTab = new QuireSettingTab(this.app, this);
 		this.addSettingTab(this.settingTab);
 		this.applyModules();
+	}
+
+	/** The Buttons module while it is on. */
+	buttons(): ButtonsModule | null {
+		return this.isEnabled("buttons") ? (this.modules.find((m): m is ButtonsModule => m instanceof ButtonsModule) ?? null) : null;
+	}
+
+	private pinnedCommands(): CustomCommandsModule | null {
+		if (!this.isEnabled("custom-commands")) return null;
+		return this.modules.find((m): m is CustomCommandsModule => m instanceof CustomCommandsModule) ?? null;
+	}
+
+	/** Commands pinned to the slash menu. */
+	pinnedSlashItems(): InsertItem[] {
+		return this.pinnedCommands()?.slashItems() ?? [];
+	}
+
+	/** Commands pinned to the selection toolbar. */
+	pinnedToolbarButtons(): { name: string; icon: string; run: () => void }[] {
+		return this.pinnedCommands()?.toolbarButtons() ?? [];
 	}
 
 	/** Whether a module is on. Desktop-only modules are always off on mobile. */

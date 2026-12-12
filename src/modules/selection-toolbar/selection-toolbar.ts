@@ -16,6 +16,8 @@ export interface ToolbarHost {
 	opsOptions(): OpsOptions;
 	/** Keyboard shortcut of a toolbar button, shown in its tooltip. */
 	shortcut?(buttonId: string): string | null;
+	/** Pinned commands shown at the end of the toolbar. */
+	extraButtons?(): { name: string; icon: string; run: () => void }[];
 	/** Adds the color items, if colors are available. */
 	addColorItems?(menu: Menu, view: EditorView): void;
 }
@@ -163,6 +165,17 @@ class Toolbar implements TooltipView {
 			setIcon(colorButton, "baseline");
 			colorButton.addEventListener("click", () => this.openColorMenu(colorButton));
 			this.colorButton = colorButton;
+		}
+
+		const extras = host.extraButtons?.() ?? [];
+		if (extras.length > 0) this.dom.createDiv({ cls: "quire-toolbar-separator" });
+		for (const extra of extras) {
+			const button = this.dom.createEl("button", { attr: { "aria-label": extra.name } });
+			setIcon(button, extra.icon);
+			button.addEventListener("click", () => {
+				extra.run();
+				this.view.focus();
+			});
 		}
 
 		this.refresh(view.state);

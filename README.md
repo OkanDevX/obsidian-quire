@@ -28,8 +28,11 @@ Each part of Quire is a module. Open *Settings → Quire*, pick a module, and sw
 | **Page** | | |
 | [Covers](#covers-and-page-icons) | A cover image, color or gradient at the top of a note, with a soft fade | Pixel Banner, Banners |
 | [Page icons](#covers-and-page-icons) | An emoji, line icon or image above the note's title | |
-| **Files** | | |
+| [Columns](#columns) | Blocks side by side, stored as callouts | Multi-Column Markdown, Columns |
+| [Buttons](#buttons) | Buttons in notes that run a command, open a link or note, or create a note from a template | Buttons |
+| **Workspace** | | |
 | [File icons](#file-icons) | Icons for notes, folders and files in the file explorer, in tabs and in front of links, with folder rules | Iconize |
+| [Pinned commands](#pinned-commands) | Any command in the selection toolbar, the slash menu, the right-click menu or the note header | Commander |
 
 ### When another plugin does the same job
 
@@ -279,6 +282,42 @@ icon_color: blue  # optional, for lucide icons
 
 *Add cover* and *Add icon* are also in a note's file menu (right-click the tab or the file).
 
+## Columns
+
+Type `/2 columns` or `/3 columns` (or run *Insert 2 columns*) to put blocks side by side. Columns are stored as callouts, so a note stays readable anywhere, and links inside them show up in backlinks and the graph and follow renames, which links inside a code block would not:
+
+```markdown
+> [!columns]
+> > [!column]
+> > Left
+>
+> > [!column|60]
+> > Right, 60% wide
+```
+
+`|60` sets a column's width in percent (10 to 90, in steps of 5); columns without one share the rest. When the pane is narrow, columns stack. The layout is plain CSS on Obsidian's own callouts, so it is the same in Live Preview and Reading view; to edit a column, click into it and Obsidian shows its Markdown. Without Quire, or with the module off, the columns show as nested callouts.
+
+## Buttons
+
+Type `/button` (or run *Insert button*) and a small form builds a button: its label, what it does and its color. It is stored as a `quire-button` code block:
+
+````markdown
+```quire-button
+name New meeting note
+type note(Meeting {{date}}, tab)
+action Templates/Meeting
+color blue
+```
+````
+
+| `type` | `action` | When clicked |
+| --- | --- | --- |
+| `command` | A command, by its name in the command palette or its id | Runs the command |
+| `link` | A web address, an `obsidian://` link, or a note such as `[[Projects]]` | Opens it |
+| `note(Title)` | Optional: a template note | Creates a note named *Title* where Obsidian puts new notes, starting with the template's text, and opens it. Add `, split` to open it beside, or `, here` for the same tab. `{{title}}`, `{{date}}`, `{{time}}` and `{{date:FORMAT}}` are filled in. |
+
+`color` is `accent` or one of the theme colors (`red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `purple`, `pink`). The keys are the Buttons plugin's, so its `command` and `link` buttons move over by renaming the code block from `button` to `quire-button`. Quire uses its own name so the two plugins never fight over the same blocks.
+
 ## File icons
 
 The **File icons** module shows icons where you find your notes, as Notion shows page icons everywhere:
@@ -301,6 +340,17 @@ Where icons are kept:
 
 *Settings → Quire → File icons → Import icons from Iconize* copies the icons you set with Iconize. Lucide icons (`LiBox`…) and emoji carry over; icons from other icon packs have no match in Obsidian's icon set and are skipped, and the import says how many. Iconize's name rules are not copied: add folder rules instead. Your notes are not changed. Afterwards, turn Iconize off; the module's page offers a button for it.
 
+## Pinned commands
+
+The **Pinned commands** module puts any command, from Obsidian or another plugin, where you can reach it with one click:
+
+- **Selection toolbar:** buttons at its end.
+- **Slash menu:** items under *Your commands*.
+- **Right-click menu:** items in the editor's menu.
+- **Note header:** buttons in the top right of every note, next to Obsidian's own.
+
+In *Settings → Quire → Pinned commands*, add a command to a place with `+`, drag to reorder, and change its icon.
+
 ## Settings
 
 *Settings → Quire* lists the modules by category. Each entry shows whether the module is on; open it to switch it, see whether another plugin overlaps, and change its options:
@@ -310,6 +360,8 @@ Where icons are kept:
 - **Covers:** style (full width or inset), default height, and the fade's size, strength and curve.
 - **Page icons:** icon size.
 - **Outliner:** zoom (and whether clicking a bullet zooms in), smart select all, and keeping the cursor after bullets.
+- **Columns** and **Buttons:** on or off; they have no other options.
+- **Pinned commands:** which commands go where, in what order and with which icon.
 - **File icons:** where icons show (file explorer, tabs, links), folder rules, and the import from Iconize.
 - **Cover and icon display:** where covers and icons show (Reading view, Live Preview, Source mode), the *Add cover* / *Add icon* buttons on hover, and whether to hide their keys in the Properties view.
 - **General:** the callout type of new callouts and toggles (default `note`), and a button that imports the settings of Blockwise and Canopy again.

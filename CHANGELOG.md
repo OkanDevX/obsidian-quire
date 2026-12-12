@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- **New module: Columns.** `/2 columns` and `/3 columns` put blocks side by side. Columns are callouts (`> [!columns]` with `> > [!column]` inside), so notes stay readable without Quire and links inside them count; `> > [!column|60]` sets a width in percent. The layout is CSS on Obsidian's own callouts, the same in Live Preview and Reading view, and columns stack in narrow panes.
+- **New module: Buttons.** `/button` opens a small form for a button that runs a command, opens a link or note, or creates a note from a template. Stored as a `quire-button` code block with the Buttons plugin's keys.
+- **New module: Pinned commands.** Put any command in the selection toolbar, the slash menu (*Your commands*), the editor's right-click menu or the note header; reorder them and change their icons in the settings.
+- The slash menu ranks items whose name contains a word that starts with what you typed above items that only match an alias, so `/col` finds the columns first.
+- The settings category *Files* is now *Workspace*.
+
 ## 0.4.0
 
 - **New module: Outliner.** It replaces the Outliner and Zoom plugins, and the settings warn when either is also on.

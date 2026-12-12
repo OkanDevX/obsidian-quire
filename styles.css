@@ -1037,3 +1037,158 @@ body.quire-hide-properties .metadata-container:has(.metadata-property):not(
 .quire-zoom-current {
 	color: var(--text-normal);
 }
+
+/* Columns: a [!columns] callout with [!column] callouts inside, laid out side by side.
+   `> > [!column|60]` makes a column 60% wide; columns without a width share the rest.
+   `.callout.callout` outranks themes that restyle every callout, without !important. */
+
+body.quire-columns .callout.callout[data-callout="columns"] {
+	--quire-column-gap: var(--size-4-6);
+	margin: var(--size-4-2) 0;
+	padding: 0;
+	border: none;
+	background: none;
+	box-shadow: none;
+	mix-blend-mode: normal;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-title,
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"] > .callout-title {
+	display: none;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--quire-column-gap);
+	margin: 0;
+	padding: 0;
+}
+
+/* Text between the columns, if any, takes a whole row. */
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > :not(.callout) {
+	flex: 1 0 100%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"] {
+	flex: 1 1 0;
+	min-width: min(12rem, 100%);
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: none;
+	box-shadow: none;
+	mix-blend-mode: normal;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"] > .callout-content {
+	margin: 0;
+	padding: 0;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"] > .callout-content > :first-child {
+	margin-top: 0;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="10"] {
+	flex: 0 1 10%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="15"] {
+	flex: 0 1 15%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="20"] {
+	flex: 0 1 20%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="25"] {
+	flex: 0 1 25%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="30"] {
+	flex: 0 1 30%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="35"] {
+	flex: 0 1 35%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="40"] {
+	flex: 0 1 40%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="45"] {
+	flex: 0 1 45%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="50"] {
+	flex: 0 1 50%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="55"] {
+	flex: 0 1 55%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="60"] {
+	flex: 0 1 60%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="65"] {
+	flex: 0 1 65%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="70"] {
+	flex: 0 1 70%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="75"] {
+	flex: 0 1 75%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="80"] {
+	flex: 0 1 80%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="85"] {
+	flex: 0 1 85%;
+}
+
+body.quire-columns .callout.callout[data-callout="columns"] > .callout-content > .callout.callout[data-callout="column"][data-callout-metadata="90"] {
+	flex: 0 1 90%;
+}
+
+/* Buttons: Obsidian's own button, with an optional theme color */
+
+.quire-button-block {
+	margin: var(--size-4-1) 0;
+}
+
+button.quire-note-button.has-color {
+	background-color: var(--quire-button-color);
+	color: var(--text-on-accent);
+}
+
+button.quire-note-button.has-color:hover {
+	filter: brightness(1.08);
+}
+
+.quire-button-error {
+	margin-top: var(--size-2-2);
+	font-size: var(--font-ui-smaller);
+}
+
+/* Pinned commands: icon in front of each command in the settings list */
+
+.quire-pinned-icon {
+	display: inline-flex;
+	vertical-align: -0.15em;
+	margin-inline-end: var(--size-4-2);
+	color: var(--text-muted);
+}
+
+.quire-pinned-icon svg {
+	width: var(--icon-s);
+	height: var(--icon-s);
+}

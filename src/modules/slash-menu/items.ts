@@ -9,12 +9,13 @@
 
 import type { EditorView } from "@codemirror/view";
 import { type App, moment, Notice, normalizePath, requestUrl, type TFile } from "obsidian";
+import type { ModuleId } from "../../core/data";
 import { BLOCK_TYPES, type BlockTypeId, getBlockType } from "../../editor/blocks";
 import { insertInline, insertSnippet, type OpsOptions, prepareBlockLine, turnInto } from "../../editor/ops";
 import { MEDIA, type MediaChoice, type MediaKind, MediaPickerModal } from "./media-picker";
 import { normalizeUrl, PromptModal } from "./prompt-modal";
 
-export type InsertCategory = "basic" | "media" | "notes" | "advanced" | "inline" | "callouts";
+export type InsertCategory = "basic" | "media" | "notes" | "advanced" | "inline" | "custom" | "callouts";
 
 export const INSERT_CATEGORIES: { id: InsertCategory; name: string }[] = [
 	{ id: "basic", name: "Basic blocks" },
@@ -22,6 +23,7 @@ export const INSERT_CATEGORIES: { id: InsertCategory; name: string }[] = [
 	{ id: "notes", name: "Notes and links" },
 	{ id: "advanced", name: "Advanced" },
 	{ id: "inline", name: "Inline" },
+	{ id: "custom", name: "Your commands" },
 	{ id: "callouts", name: "Callouts" },
 ];
 
@@ -32,6 +34,14 @@ export interface InsertContext {
 	file: TFile | null;
 	options: OpsOptions;
 	dateFormat: string;
+	/** Opens the button builder of the Buttons module. */
+	insertButton(): void;
+}
+
+/** What decides whether an item is offered. */
+export interface InsertEnv {
+	app: App;
+	isEnabled(id: ModuleId): boolean;
 }
 
 export interface InsertItem {
@@ -45,8 +55,8 @@ export interface InsertItem {
 	aliases: string[];
 	/** Left out of the full list, but found when typing, so the list stays short. */
 	searchOnly?: boolean;
-	/** False when what the item needs is missing, such as a core plugin that is off. */
-	available?: (app: App) => boolean;
+	/** False when what the item needs is missing, such as a core plugin or a module that is off. */
+	available?: (env: InsertEnv) => boolean;
 	run: (ctx: InsertContext) => void;
 }
 
@@ -93,9 +103,17 @@ function registries(app: App): AppWithRegistries {
 	return app as unknown as AppWithRegistries;
 }
 
-const hasCommand = (id: string) => (app: App) => Boolean(registries(app).commands?.commands?.[id]);
-const pluginOn = (id: string) => (app: App) => registries(app).plugins?.enabledPlugins?.has(id) === true;
-const corePluginOn = (id: string) => (app: App) => registries(app).internalPlugins?.getPluginById?.(id)?.enabled === true;
+const hasCommand = (id: string) => (env: InsertEnv) => Boolean(registries(env.app).commands?.commands?.[id]);
+const pluginOn = (id: string) => (env: InsertEnv) => registries(env.app).plugins?.enabledPlugins?.has(id) === true;
+const corePluginOn = (id: string) => (env: InsertEnv) => registries(env.app).internalPlugins?.getPluginById?.(id)?.enabled === true;
+const moduleOn = (id: ModuleId) => (env: InsertEnv) => env.isEnabled(id);
+
+/** A callout with `count` empty column callouts inside, which the Columns module lays out side by side. */
+export function columnsSnippet(count: number): { text: string; cursor: number } {
+	const column = "> > [!column]\n> > ";
+	const text = `> [!columns]\n${Array.from({ length: count }, () => column).join("\n>\n")}`;
+	return { text, cursor: "> [!columns]\n".length + column.length };
+}
 
 /** Runs one of Obsidian's (or another plugin's) commands at the cursor. */
 function command(id: string) {
@@ -227,8 +245,31 @@ export function buildInsertItems(): InsertItem[] {
 			name: "Table",
 			icon: "table",
 			category: "advanced",
-			aliases: ["grid", "columns", "rows"],
+			aliases: ["grid", "rows"],
 			run: (ctx) => insertSnippet(ctx.view, TABLE, { blankLineBefore: true, cursor: 2, selectLength: "Column 1".length }),
+		},
+		...[2, 3].map(
+			(count): InsertItem => ({
+				id: `columns-${count}`,
+				name: `${count} columns`,
+				icon: count === 2 ? "columns-2" : "columns-3",
+				category: "advanced",
+				aliases: ["columns", "layout", "side by side", "grid"],
+				available: moduleOn("columns"),
+				run: (ctx) => {
+					const snippet = columnsSnippet(count);
+					insertSnippet(ctx.view, snippet.text, { blankLineBefore: true, cursor: snippet.cursor });
+				},
+			}),
+		),
+		{
+			id: "button",
+			name: "Button",
+			icon: "mouse-pointer-click",
+			category: "advanced",
+			aliases: ["action", "run", "trigger", "click"],
+			available: moduleOn("buttons"),
+			run: (ctx) => ctx.insertButton(),
 		},
 		{
 			id: "math",

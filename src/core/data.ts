@@ -18,6 +18,9 @@ export const MODULE_IDS = [
 	"covers",
 	"page-icons",
 	"file-icons",
+	"columns",
+	"buttons",
+	"custom-commands",
 ] as const;
 
 export type ModuleId = (typeof MODULE_IDS)[number];
@@ -58,8 +61,17 @@ export interface QuireData {
 	};
 	page: PageSettings;
 	icons: IconSettings;
+	/** Commands pinned to the toolbar, the slash menu, the right-click menu and the note header. */
+	pinned: Record<"toolbar" | "slash" | "editorMenu" | "viewHeader", PinnedCommand[]>;
 	/** Set once the settings of Blockwise and Canopy have been looked for and copied. */
 	imported: boolean;
+}
+
+export interface PinnedCommand {
+	/** Command id, such as `editor:toggle-bold`. */
+	id: string;
+	/** Line icon shown for it. */
+	icon: string;
 }
 
 /** An icon as stored: emoji, `lucide:<name>` or an image link, and a color for line icons. */
@@ -92,6 +104,7 @@ export const DEFAULT_DATA: QuireData = {
 	colors: { lastUsed: null },
 	page: DEFAULT_PAGE_SETTINGS,
 	icons: { showInExplorer: true, showInTabs: true, showInLinks: true, paths: {}, rules: [] },
+	pinned: { toolbar: [], slash: [], editorMenu: [], viewHeader: [] },
 	imported: false,
 };
 
@@ -108,6 +121,7 @@ export function withDefaults(saved: Partial<QuireData> | null): QuireData {
 	data.colors = { ...data.colors, ...saved.colors };
 	data.page = { ...data.page, ...saved.page };
 	data.icons = { ...data.icons, ...saved.icons };
+	data.pinned = { ...data.pinned, ...saved.pinned };
 	data.imported = saved.imported ?? false;
 	return data;
 }

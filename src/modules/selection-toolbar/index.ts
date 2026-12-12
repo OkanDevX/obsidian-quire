@@ -27,6 +27,7 @@ export class SelectionToolbarModule extends QuireModule {
 				opsOptions: () => this.plugin.opsOptions(),
 				addColorItems: colors ? (menu, view) => addSelectionColorItems(menu, view, this.plugin.colorMemory) : undefined,
 				shortcut: (id) => toolbarShortcut(this.app, id, this.plugin.shortcutGroups()),
+				extraButtons: () => this.plugin.pinnedToolbarButtons(),
 			}),
 		];
 	}

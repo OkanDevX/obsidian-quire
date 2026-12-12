@@ -17,7 +17,7 @@ export const CATEGORIES: { id: Category; name: string }[] = [
 	{ id: "writing", name: "Writing" },
 	{ id: "formatting", name: "Formatting" },
 	{ id: "page", name: "Page" },
-	{ id: "files", name: "Files" },
+	{ id: "files", name: "Workspace" },
 ];
 
 /** Another plugin that does the same job as a module. */

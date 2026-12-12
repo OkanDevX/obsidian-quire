@@ -60,7 +60,9 @@ export class SlashMenu extends EditorSuggest<InsertItem> {
 	}
 
 	getSuggestions(context: EditorSuggestContext): InsertItem[] {
-		const available = this.items.filter((item) => item.available?.(this.app) ?? true);
+		const env = { app: this.app, isEnabled: (id: Parameters<QuirePlugin["isEnabled"]>[0]) => this.plugin.isEnabled(id) };
+		const items = [...this.items, ...this.plugin.pinnedSlashItems()];
+		const available = items.filter((item) => item.available?.(env) ?? true);
 		const query = context.query.toLowerCase();
 		if (!query) {
 			const list = INSERT_CATEGORIES.flatMap((c) => available.filter((item) => item.category === c.id && !item.searchOnly));
@@ -94,6 +96,7 @@ export class SlashMenu extends EditorSuggest<InsertItem> {
 			file,
 			options: this.plugin.opsOptions(),
 			dateFormat: this.plugin.data.slashMenu.dateFormat || "YYYY-MM-DD",
+			insertButton: () => this.plugin.buttons()?.openBuilder(view),
 		});
 	}
 
@@ -116,7 +119,7 @@ export class SlashMenu extends EditorSuggest<InsertItem> {
 	}
 }
 
-/** Items that match `query`, best first: exact word, then word start, then anywhere. */
+/** Items that match `query`, best first: exact word, then a word of the name, then an alias, then anywhere. */
 function rank(items: InsertItem[], query: string): InsertItem[] {
 	const scored: { item: InsertItem; score: number; index: number }[] = [];
 	items.forEach((item, index) => {
@@ -124,9 +127,8 @@ function rank(items: InsertItem[], query: string): InsertItem[] {
 		const words = [name, item.id, ...item.aliases.map((a) => a.toLowerCase())];
 		let score = -1;
 		if (words.some((w) => w === query)) score = 4;
-		else if (name.startsWith(query)) score = 3;
+		else if (name.startsWith(query) || name.split(/\s+/).some((w) => w.startsWith(query))) score = 3;
 		else if (words.some((w) => w.startsWith(query))) score = 2;
-		else if (name.split(/\s+/).some((w) => w.startsWith(query))) score = 1;
 		else if (words.some((w) => w.includes(query))) score = 0;
 		// Callout variants only lead when the query names them.
 		if (score >= 0 && item.searchOnly && score < 2) score = -1;
