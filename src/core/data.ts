@@ -11,6 +11,7 @@ export const MODULE_IDS = [
 	"slash-menu",
 	"block-handles",
 	"block-actions",
+	"outliner",
 	"formatting",
 	"selection-toolbar",
 	"colors",
@@ -40,6 +41,16 @@ export interface QuireData {
 	};
 	formatting: {
 		shortcuts: boolean;
+	};
+	outliner: {
+		/** Zoom into a list item or heading, hiding the rest of the note. */
+		zoom: boolean;
+		/** A click on a list bullet zooms into that item. */
+		bulletClickZooms: boolean;
+		/** Ctrl/Cmd+A selects the line, then the block, then everything. */
+		smartSelectAll: boolean;
+		/** The cursor never sits between a list item's start and its text. */
+		stickyCursor: boolean;
 	};
 	colors: {
 		/** The last color picked, offered first in the color menu. */
@@ -77,6 +88,7 @@ export const DEFAULT_DATA: QuireData = {
 	slashMenu: { emptyLineHint: true, dateFormat: "YYYY-MM-DD" },
 	blockActions: { blockShortcuts: true, turnIntoShortcuts: true },
 	formatting: { shortcuts: true },
+	outliner: { zoom: true, bulletClickZooms: true, smartSelectAll: true, stickyCursor: true },
 	colors: { lastUsed: null },
 	page: DEFAULT_PAGE_SETTINGS,
 	icons: { showInExplorer: true, showInTabs: true, showInLinks: true, paths: {}, rules: [] },
@@ -92,6 +104,7 @@ export function withDefaults(saved: Partial<QuireData> | null): QuireData {
 	data.slashMenu = { ...data.slashMenu, ...saved.slashMenu };
 	data.blockActions = { ...data.blockActions, ...saved.blockActions };
 	data.formatting = { ...data.formatting, ...saved.formatting };
+	data.outliner = { ...data.outliner, ...saved.outliner };
 	data.colors = { ...data.colors, ...saved.colors };
 	data.page = { ...data.page, ...saved.page };
 	data.icons = { ...data.icons, ...saved.icons };

@@ -4,6 +4,7 @@ import { addSubmenu } from "../../editor/menus";
 import { BLOCKWISE } from "../../core/conflicts";
 import { type Conflict, QuireModule } from "../../core/module";
 import { addBlockColorItems } from "../colors/colors";
+import { zoomInAt } from "../outliner/zoom";
 import { blockHandles } from "./block-handles";
 
 /** `+` and `⋮⋮` next to the block under the mouse, with drag and drop. */
@@ -23,6 +24,7 @@ export class BlockHandlesModule extends QuireModule {
 				enabled: () => true,
 				opsOptions: () => this.plugin.opsOptions(),
 				slashMenu: () => this.plugin.isEnabled("slash-menu"),
+				zoomIn: this.plugin.isEnabled("outliner") && this.plugin.data.outliner.zoom ? zoomInAt : undefined,
 				addBlockColorItems: colors
 					? (menu, view, block) => {
 							if (blockContentRanges(view.state.doc, block).length === 0) return;

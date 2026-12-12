@@ -990,3 +990,50 @@ body.quire-hide-properties .metadata-container:has(.metadata-property):not(
 .quire-rule-icon {
 	margin-inline-end: var(--size-4-2);
 }
+
+/* Outliner: breadcrumb above a zoomed block, drawn with Obsidian's view-header breadcrumb classes */
+
+.quire-zoom-crumbs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	line-height: var(--line-height-tight);
+	padding-bottom: var(--size-4-3);
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	user-select: none;
+}
+
+.quire-zoom-crumbs > span {
+	display: inline-flex;
+	align-items: center;
+}
+
+.quire-zoom-crumbs .view-header-breadcrumb-separator {
+	padding: 0 var(--size-4-1);
+	color: var(--text-faint);
+}
+
+.quire-zoom-crumb {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	cursor: var(--cursor);
+}
+
+.quire-zoom-crumb:hover {
+	color: var(--text-normal);
+}
+
+.quire-zoom-crumb-icon {
+	display: inline-flex;
+}
+
+.quire-zoom-crumb-icon svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
+
+.quire-zoom-current {
+	color: var(--text-normal);
+}

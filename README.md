@@ -20,6 +20,7 @@ Each part of Quire is a module. Open *Settings → Quire*, pick a module, and sw
 | [Slash menu](#slash-menu) | Type `/` or click `+` to insert anything a note can hold: blocks, media, links, tables, diagrams… | Obsidian's core *Slash commands* plugin, Slash Commander |
 | [Block handles](#block-handles) | `+` and `⋮⋮` next to the block under the mouse; drag `⋮⋮` to move the block (desktop) | |
 | [Block actions](#turn-into) | Turn into, insert, duplicate and move blocks, with commands and shortcuts | |
+| [Outliner](#outliner) | Zoom into a list item or heading, smart select all, a cursor that stays after bullets | Outliner, Zoom |
 | **Formatting** | | |
 | Formatting | Underline, plus shortcuts for highlight and strikethrough | |
 | [Selection toolbar](#selection-toolbar) | A toolbar above selected text (desktop) | Editing Toolbar, cMenu |
@@ -176,6 +177,16 @@ A block is a paragraph, a heading, a list item with its nested items, a whole ca
 
 In a narrow pane, where Obsidian leaves little room left of the text, Quire widens the left margin just enough for the handles so they never cover your text.
 
+## Outliner
+
+The **Outliner** module adds what outliner apps are good at. Obsidian already folds lists and draws indentation guides, and [Block actions](#turn-into) moves a list item together with its nested items; this module adds the rest.
+
+- **Zoom into a block.** <kbd>Ctrl</kbd>+<kbd>.</kbd> (<kbd>⌘</kbd><kbd>.</kbd>) shows only the list item under the cursor with its nested items, or a heading with its section, and hides the rest of the note. A breadcrumb above it shows where you are: click a step to zoom out to it, or the note's name to see the whole note again. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> zooms out one level. You can also click a list item's bullet, or pick *Zoom in* from the block menu (`⋮⋮`). While zoomed in, the cursor stays inside the block, and what you add to it stays in view. Nothing is written to the note, and opening another note ends the zoom.
+- **Smart select all.** <kbd>Ctrl</kbd>+<kbd>A</kbd> first selects the text of the line (without its bullet or heading marks), then the whole block with its nested items, then the whole note, as in Notion.
+- **Keep the cursor after bullets.** Clicks and <kbd>Home</kbd> put the cursor at the start of a list item's text, never before its bullet or checkbox; <kbd>←</kbd> at the start of the text goes to the end of the line above.
+
+Each of these can be turned off on its own in the module's settings. The zoom commands are in the command palette, so you can give them other hotkeys.
+
 ## Selection toolbar
 
 Select text with the mouse or the keyboard and a toolbar appears above it:
@@ -298,6 +309,7 @@ Where icons are kept:
 - **Block actions** and **Formatting:** turn each group of keyboard shortcuts on or off. Every action is also a command, so you can give it another hotkey in *Settings → Hotkeys*.
 - **Covers:** style (full width or inset), default height, and the fade's size, strength and curve.
 - **Page icons:** icon size.
+- **Outliner:** zoom (and whether clicking a bullet zooms in), smart select all, and keeping the cursor after bullets.
 - **File icons:** where icons show (file explorer, tabs, links), folder rules, and the import from Iconize.
 - **Cover and icon display:** where covers and icons show (Reading view, Live Preview, Source mode), the *Add cover* / *Add icon* buttons on hover, and whether to hide their keys in the Properties view.
 - **General:** the callout type of new callouts and toggles (default `note`), and a button that imports the settings of Blockwise and Canopy again.

@@ -18,6 +18,8 @@ export interface HandlesHost {
 	opsOptions(): OpsOptions;
 	/** Whether `+` should open the slash menu on the new line. */
 	slashMenu(): boolean;
+	/** Zooms into the block at a line, when the Outliner module offers it. */
+	zoomIn?(view: EditorView, lineNo: number): boolean;
 	/** Adds the color items to the block menu, if colors are available. */
 	addBlockColorItems?(menu: Menu, view: EditorView, block: LineRange): void;
 }
@@ -307,6 +309,8 @@ class BlockHandles implements PluginValue {
 						view.focus();
 					}),
 			);
+		const zoomIn = this.host.zoomIn;
+		if (zoomIn) action("Zoom in", "zoom-in", () => zoomIn(view, block.start));
 		action("Duplicate", "copy", () => duplicateBlock(view));
 		action("Move up", "arrow-up", () => moveBlock(view, "up"));
 		action("Move down", "arrow-down", () => moveBlock(view, "down"));

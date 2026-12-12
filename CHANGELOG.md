@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- **New module: Outliner.** It replaces the Outliner and Zoom plugins, and the settings warn when either is also on.
+  - **Zoom into a block:** <kbd>Ctrl</kbd>+<kbd>.</kbd> shows only the list item under the cursor with its nested items, or a heading with its section. A breadcrumb leads back out, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> zooms out one level, and a click on a bullet or *Zoom in* in the block menu zooms in too. Nothing is written to the note.
+  - **Smart select all:** <kbd>Ctrl</kbd>+<kbd>A</kbd> selects the line's text, then the block with its nested items, then the whole note.
+  - **Keep the cursor after bullets:** the cursor never lands before a list item's bullet or checkbox.
+
 ## 0.3.1
 
 - **The icon picker is much faster.** The Emoji and Icons tabs now draw only the rows in view instead of every one of about 1,900 emoji or icons, so the picker opens, searches and scrolls without stutter. Opening the Emoji tab went from about 60 ms to 12 ms of work, and it keeps about 200 elements in the page instead of 1,600.

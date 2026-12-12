@@ -7,6 +7,7 @@ import { EditorSelection, EditorState, type TransactionSpec } from "@codemirror/
 import type { EditorView } from "@codemirror/view";
 import { deleteBlock, duplicateBlock, fixHighlightsInLines, hasBackgroundSpan, selectionTouchesHtml, setBackgroundSpan, setBlockTextColor, setTextColor, insertBlockWithMenu, insertLine, moveBlock, moveLinesTo, prepareBlockLine, toggleWrap, turnInto } from "../src/editor/ops";
 import { detectBlockType, handleBlockAt, type BlockTypeId } from "../src/editor/blocks";
+import { ancestorsOf, selectAllTarget, stickToListContent, zoomRangeAt } from "../src/editor/outline";
 import { Text } from "@codemirror/state";
 
 /** Document with `|` marking the cursor, or `[` and `]` marking a selection. */
@@ -229,6 +230,32 @@ check(
 	(v) => setBackgroundSpan(v, "default"),
 	'a <u><span style="background-color: var(--text-highlight-bg)">[word]</span></u> b',
 );
+
+// Outline: zoom, breadcrumbs, cursor and select all
+{
+	const outline = Text.of(["# A", "text", "## B", "- one", "  - two", "- three", "", "# C", "x"]);
+	expectEqual("zoom into a list item takes its children", zoomRangeAt(outline, 4), { start: 4, end: 5 });
+	expectEqual("zoom into a heading takes its section", zoomRangeAt(outline, 3), { start: 3, end: 6 });
+	expectEqual("zoom into a top heading stops at the next one", zoomRangeAt(outline, 1), { start: 1, end: 6 });
+	expectEqual("zoom on a paragraph takes its heading's section", zoomRangeAt(outline, 2), { start: 1, end: 6 });
+	expectEqual("zoom into the last section", zoomRangeAt(outline, 9), { start: 8, end: 9 });
+	expectEqual("nothing to zoom into without lists or headings", zoomRangeAt(Text.of(["plain", "lines"]), 1), null);
+	expectEqual("headings inside code are not sections", zoomRangeAt(Text.of(["```", "# not", "```"]), 2), null);
+	expectEqual("breadcrumbs of a nested item", ancestorsOf(outline, 5).map((c) => c.title), ["A", "B", "one"]);
+	expectEqual("breadcrumbs of a heading", ancestorsOf(outline, 3).map((c) => c.title), ["A"]);
+
+	const list = Text.of(["- item", "- [ ] task", "plain"]);
+	expectEqual("cursor before a bullet moves to the text", stickToListContent(list, 4, 0), 2);
+	expectEqual("cursor inside a task marker moves to the text", stickToListContent(list, 0, 9), 13);
+	expectEqual("moving left from a task's text goes to the line above", stickToListContent(list, 13, 12), 6);
+	expectEqual("cursor in the text stays", stickToListContent(list, 0, 4), 4);
+	expectEqual("cursor on a plain line stays", stickToListContent(list, 20, 18), 18);
+}
+expectEqual("select all: first the line's text", selectAllTarget(makeView("- it|em\n  - child\nnext").state), { from: 2, to: 6 });
+expectEqual("select all: then the item with its children", selectAllTarget(makeView("- [item]\n  - child\nnext").state), { from: 0, to: 16 });
+expectEqual("select all: then everything", selectAllTarget(makeView("[- item\n  - child]\nnext").state), null);
+expectEqual("select all on a heading skips its marker", selectAllTarget(makeView("## Ti|tle").state), { from: 3, to: 8 });
+expectEqual("select all on a one-line paragraph goes to everything", selectAllTarget(makeView("[hello]").state), null);
 
 console.log(`${passes} passed, ${failures} failed`);
 if (failures > 0) process.exit(1);
