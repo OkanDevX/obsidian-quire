@@ -9,6 +9,7 @@ import { type App, Menu, setIcon } from "obsidian";
 import { detectBlockType, findFence, getBlockType } from "../../editor/blocks";
 import { hasBackgroundSpan, type OpsOptions, toggleWrap, turnInto } from "../../editor/ops";
 import { addTurnIntoItems } from "../../editor/menus";
+import { hasBlockSelection } from "../block-selection/state";
 
 export interface ToolbarHost {
 	app: App;
@@ -58,6 +59,8 @@ export function selectionToolbar(host: ToolbarHost): Extension {
 		const ui = state.field(uiField);
 		if (!host.enabled() || ui.pointerDown || !ui.focused) return null;
 		if (state.selection.ranges.length !== 1) return null;
+		// Selected blocks are not selected text: they have the block menu instead.
+		if (hasBlockSelection(state)) return null;
 		const range = state.selection.main;
 		if (range.empty) return null;
 		if (findFence(state.doc, state.doc.lineAt(range.from).number)) return null;

@@ -1192,3 +1192,33 @@ button.quire-note-button.has-color:hover {
 	width: var(--icon-s);
 	height: var(--icon-s);
 }
+
+/* Block selection: a highlight per selected block, drawn under the text in the theme's selection color */
+
+.quire-block-selection-layer .quire-block-selected {
+	background-color: var(--text-selection);
+	border-radius: var(--radius-s);
+}
+
+.cm-editor.quire-block-mode .cm-selectionLayer,
+.cm-editor.quire-block-mode .cm-cursorLayer {
+	display: none;
+}
+
+.cm-editor.quire-block-mode .cm-content ::selection {
+	background-color: transparent;
+}
+
+.quire-marquee {
+	position: absolute;
+	z-index: 5;
+	pointer-events: none;
+	border: 1px solid color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+	border-radius: var(--radius-s);
+	background-color: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+
+.cm-editor.quire-marquee-active {
+	user-select: none;
+	cursor: default;
+}

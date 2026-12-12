@@ -12,6 +12,7 @@ import { detectBlockType, findFence, handleBlockAt, isBlank, type LineRange } fr
 import { isNoteEditor } from "../../editor/note-view";
 import { deleteBlock, duplicateBlock, insertBlockWithMenu, moveBlock, moveLinesTo, type OpsOptions, selectLine, turnInto } from "../../editor/ops";
 import { addSubmenu, addTurnIntoItems } from "../../editor/menus";
+import { hasBlockSelection, selectedBlockLines } from "../block-selection/state";
 
 export interface HandlesHost {
 	enabled(): boolean;
@@ -123,8 +124,17 @@ class BlockHandles implements PluginValue {
 		this.indicator.remove();
 	}
 
+	/** Selected text, which the handles would sit on. Selected blocks are different: their handles move them. */
 	private hasSelection(): boolean {
-		return this.view.state.selection.ranges.some((r) => !r.empty);
+		return this.view.state.selection.ranges.some((r) => !r.empty) && !hasBlockSelection(this.view.state);
+	}
+
+	/** What the handles act on: every selected block when the one under the mouse is among them, else that one. */
+	private targetRange(): LineRange | null {
+		const block = this.block;
+		if (!block) return null;
+		const selected = selectedBlockLines(this.view.state);
+		return selected && block.start >= selected.start && block.end <= selected.end ? selected : block;
 	}
 
 	/** Handles are shown in note tabs only: not in canvas cards, hover previews or embeds. */
@@ -289,10 +299,14 @@ class BlockHandles implements PluginValue {
 	/* ------------------------------- block menu ------------------------------- */
 
 	private openMenu(event: MouseEvent): void {
-		const block = this.block;
+		const block = this.targetRange();
 		if (!block) return;
 		const view = this.view;
-		const select = () => selectLine(view, block.start);
+		// Selected blocks are already the editor's selection, which the actions below work on.
+		const many = block !== this.block;
+		const select = () => {
+			if (!many) selectLine(view, block.start);
+		};
 		const menu = new Menu();
 
 		addSubmenu(menu, "Turn into", "repeat", (submenu) =>
@@ -353,7 +367,7 @@ class BlockHandles implements PluginValue {
 			this.view.dom.addClass("quire-dragging");
 		}
 		this.autoScroll(event.clientY);
-		drag.target = this.dropTarget(event.clientY, this.block);
+		drag.target = this.dropTarget(event.clientY, this.targetRange() ?? this.block);
 		if (drag.target) {
 			this.indicator.show();
 			this.indicator.style.top = `${drag.target.y}px`;
@@ -367,7 +381,7 @@ class BlockHandles implements PluginValue {
 	private onGripUp(event: PointerEvent): void {
 		const drag = this.drag;
 		if (!drag || drag.pointerId !== event.pointerId) return;
-		const block = this.block;
+		const block = this.targetRange();
 		this.endDrag();
 		if (!block) return;
 		if (!drag.active) {

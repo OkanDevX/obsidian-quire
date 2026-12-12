@@ -20,6 +20,7 @@ Each part of Quire is a module. Open *Settings → Quire*, pick a module, and sw
 | [Slash menu](#slash-menu) | Type `/` or click `+` to insert anything a note can hold: blocks, media, links, tables, diagrams… | Obsidian's core *Slash commands* plugin, Slash Commander |
 | [Block handles](#block-handles) | `+` and `⋮⋮` next to the block under the mouse; drag `⋮⋮` to move the block (desktop) | |
 | [Block actions](#turn-into) | Turn into, insert, duplicate and move blocks, with commands and shortcuts | |
+| [Block selection](#block-selection) | Select several blocks with the mouse or Esc, then move, change, copy or delete them together (desktop) | |
 | [Outliner](#outliner) | Zoom into a list item or heading, smart select all, a cursor that stays after bullets | Outliner, Zoom |
 | **Formatting** | | |
 | Formatting | Underline, plus shortcuts for highlight and strikethrough | |
@@ -179,6 +180,27 @@ Click an empty line and the handles appear there too, as in Notion: `+` opens th
 A block is a paragraph, a heading, a list item with its nested items, a whole callout, quote, code block or table. The handles hide while you type and come back when you move the mouse.
 
 In a narrow pane, where Obsidian leaves little room left of the text, Quire widens the left margin just enough for the handles so they never cover your text.
+
+## Block selection
+
+Select whole blocks, as in Notion, and act on all of them at once.
+
+- **With the mouse:** press in the margin beside the text, or in the empty space below the note, and drag. A rectangle selects every block it touches. Pressing inside the text still selects text, and a click in the margin without dragging puts the cursor on the nearest line, as before.
+- **With the keyboard:** <kbd>Esc</kbd> selects the block the cursor is in. <kbd>↑</kbd>/<kbd>↓</kbd> move the selection to the block above or below, <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> grow or shrink it, and <kbd>Shift</kbd>-click extends it to the clicked block.
+
+Each selected block is highlighted in your theme's selection color. A list item comes with its nested items, and a callout, table or code block is one block. Then:
+
+| Do | How |
+| --- | --- |
+| Move them | Drag the `⋮⋮` handle of any selected block |
+| Turn into, color, duplicate, move up or down, delete | The `⋮⋮` block menu, which acts on every selected block |
+| Copy, cut | <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>X</kbd>, as Markdown |
+| Duplicate | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> (the copy stays selected) |
+| Indent, outdent | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> |
+| Delete | <kbd>Backspace</kbd> or <kbd>Delete</kbd> |
+| Stop selecting | <kbd>Esc</kbd>, <kbd>Enter</kbd> or a click in the text |
+
+Typing a letter while blocks are selected does nothing, so it never replaces them. The selected blocks are the editor's own selection underneath, which is why copy and the block menu work on them; for the same reason Live Preview shows the Markdown of the selected lines, such as list dashes. Block selection is for the desktop, and *Esc selects the current block* can be turned off in the module's settings (it is off in Vim mode).
 
 ## Outliner
 

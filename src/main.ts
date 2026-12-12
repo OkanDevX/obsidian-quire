@@ -13,6 +13,7 @@ import { ColorsModule } from "./modules/colors";
 import { CoversModule } from "./modules/covers";
 import { FormattingModule } from "./modules/formatting";
 import { FileIconsModule } from "./modules/file-icons";
+import { BlockSelectionModule } from "./modules/block-selection";
 import { OutlinerModule } from "./modules/outliner";
 import { ButtonsModule, BUTTON_LANGUAGE } from "./modules/buttons";
 import { ColumnsModule } from "./modules/columns";
@@ -48,6 +49,7 @@ export default class QuirePlugin extends Plugin {
 			new SlashMenuModule(this),
 			new BlockHandlesModule(this),
 			new BlockActionsModule(this),
+			new BlockSelectionModule(this),
 			new OutlinerModule(this),
 			new FormattingModule(this),
 			new SelectionToolbarModule(this),

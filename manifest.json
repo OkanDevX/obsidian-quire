@@ -1,7 +1,7 @@
 {
   "id": "quire",
   "name": "Quire",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "minAppVersion": "1.13.0",
   "description": "Notion-style editing in one plugin: a slash menu, block handles with drag and drop, a selection toolbar, colors, covers and page icons. Turn each part on or off.",
   "author": "Okan",

@@ -11,6 +11,7 @@ export const MODULE_IDS = [
 	"slash-menu",
 	"block-handles",
 	"block-actions",
+	"block-selection",
 	"outliner",
 	"formatting",
 	"selection-toolbar",
@@ -44,6 +45,10 @@ export interface QuireData {
 	};
 	formatting: {
 		shortcuts: boolean;
+	};
+	blockSelection: {
+		/** Esc selects the block under the cursor. */
+		escapeSelects: boolean;
 	};
 	outliner: {
 		/** Zoom into a list item or heading, hiding the rest of the note. */
@@ -100,6 +105,7 @@ export const DEFAULT_DATA: QuireData = {
 	slashMenu: { emptyLineHint: true, dateFormat: "YYYY-MM-DD" },
 	blockActions: { blockShortcuts: true, turnIntoShortcuts: true },
 	formatting: { shortcuts: true },
+	blockSelection: { escapeSelects: true },
 	outliner: { zoom: true, bulletClickZooms: true, smartSelectAll: true, stickyCursor: true },
 	colors: { lastUsed: null },
 	page: DEFAULT_PAGE_SETTINGS,
@@ -118,6 +124,7 @@ export function withDefaults(saved: Partial<QuireData> | null): QuireData {
 	data.blockActions = { ...data.blockActions, ...saved.blockActions };
 	data.formatting = { ...data.formatting, ...saved.formatting };
 	data.outliner = { ...data.outliner, ...saved.outliner };
+	data.blockSelection = { ...data.blockSelection, ...saved.blockSelection };
 	data.colors = { ...data.colors, ...saved.colors };
 	data.page = { ...data.page, ...saved.page };
 	data.icons = { ...data.icons, ...saved.icons };

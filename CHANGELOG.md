@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- **New module: Block selection.** Drag from the margin to select several blocks with a rectangle, as in Notion, or press <kbd>Esc</kbd> to select the block under the cursor. Selected blocks are highlighted one by one, and:
+  - the `⋮⋮` handle of any of them drags them all, and its menu (Turn into, Color, Duplicate, Move, Delete, Zoom in) acts on all of them;
+  - <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd> copy or cut them as Markdown, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> duplicates them, <kbd>Tab</kbd>/<kbd>Shift</kbd>+<kbd>Tab</kbd> indent them, <kbd>Backspace</kbd> deletes them;
+  - <kbd>↑</kbd>/<kbd>↓</kbd> move the selection, <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> and <kbd>Shift</kbd>-click extend it, <kbd>Esc</kbd> or <kbd>Enter</kbd> end it.
+- The selection toolbar stays hidden while blocks are selected, and the block handles stay visible.
+
 ## 0.5.1
 
 - **Tables:** the block handles (`+` and `⋮⋮`) and the *Type / to insert a block* hint no longer show inside table cells, where Obsidian edits each cell in an editor of its own. The table itself still has its handles, as one block.
