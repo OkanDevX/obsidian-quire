@@ -19,6 +19,7 @@ import {
 } from "obsidian";
 import { findFence } from "../../editor/blocks";
 import { getEditorView } from "../../editor/editor-view";
+import { isTableCell } from "../../editor/note-view";
 import type QuirePlugin from "../../main";
 import { buildInsertItems, INSERT_CATEGORIES, type InsertItem } from "./items";
 
@@ -62,7 +63,10 @@ export class SlashMenu extends EditorSuggest<InsertItem> {
 	getSuggestions(context: EditorSuggestContext): InsertItem[] {
 		const env = { app: this.app, isEnabled: (id: Parameters<QuirePlugin["isEnabled"]>[0]) => this.plugin.isEnabled(id) };
 		const items = [...this.items, ...this.plugin.pinnedSlashItems()];
-		const available = items.filter((item) => item.available?.(env) ?? true);
+		// A table cell holds one line of inline Markdown: no headings, lists or blocks there.
+		const view = getEditorView(context.editor);
+		const inCell = view !== null && isTableCell(view);
+		const available = items.filter((item) => (item.available?.(env) ?? true) && (!inCell || item.inline || item.category === "custom"));
 		const query = context.query.toLowerCase();
 		if (!query) {
 			const list = INSERT_CATEGORIES.flatMap((c) => available.filter((item) => item.category === c.id && !item.searchOnly));

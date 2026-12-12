@@ -55,6 +55,8 @@ export interface InsertItem {
 	aliases: string[];
 	/** Left out of the full list, but found when typing, so the list stays short. */
 	searchOnly?: boolean;
+	/** Writes inline Markdown only, so it also fits in a table cell. */
+	inline?: boolean;
 	/** False when what the item needs is missing, such as a core plugin or a module that is off. */
 	available?: (env: InsertEnv) => boolean;
 	run: (ctx: InsertContext) => void;
@@ -187,6 +189,7 @@ export function buildInsertItems(): InsertItem[] {
 
 		{
 			id: "link",
+			inline: true,
 			name: "Link to note",
 			icon: "link",
 			category: "notes",
@@ -204,6 +207,7 @@ export function buildInsertItems(): InsertItem[] {
 		},
 		{
 			id: "embed",
+			inline: true,
 			name: "Embed note",
 			icon: "file-input",
 			category: "notes",
@@ -213,6 +217,7 @@ export function buildInsertItems(): InsertItem[] {
 		},
 		{
 			id: "heading-link",
+			inline: true,
 			name: "Link to heading",
 			icon: "heading",
 			category: "notes",
@@ -222,6 +227,7 @@ export function buildInsertItems(): InsertItem[] {
 		},
 		{
 			id: "block-link",
+			inline: true,
 			name: "Link to block",
 			icon: "square-dashed-mouse-pointer",
 			category: "notes",
@@ -326,6 +332,7 @@ export function buildInsertItems(): InsertItem[] {
 		},
 		{
 			id: "comment",
+			inline: true,
 			name: "Comment",
 			icon: "message-square-dashed",
 			category: "advanced",
@@ -336,6 +343,7 @@ export function buildInsertItems(): InsertItem[] {
 
 		{
 			id: "today",
+			inline: true,
 			name: "Today",
 			icon: "calendar",
 			category: "inline",
@@ -344,6 +352,7 @@ export function buildInsertItems(): InsertItem[] {
 		},
 		{
 			id: "now",
+			inline: true,
 			name: "Now",
 			icon: "clock",
 			category: "inline",
@@ -352,6 +361,7 @@ export function buildInsertItems(): InsertItem[] {
 		},
 		{
 			id: "tag",
+			inline: true,
 			name: "Tag",
 			icon: "tag",
 			category: "inline",
@@ -361,6 +371,7 @@ export function buildInsertItems(): InsertItem[] {
 		},
 		{
 			id: "inline-math",
+			inline: true,
 			name: "Inline math",
 			icon: "pi",
 			category: "inline",

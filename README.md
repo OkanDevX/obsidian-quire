@@ -141,7 +141,7 @@ The menu is Obsidian's own suggestion list, the one links and tags use, so it ta
 
 Choosing a block type on an **empty line** changes that line, like in Notion. On a line **with text**, the new block opens on the line below, so nothing you wrote is lost. Inside a callout, the new line stays inside the callout.
 
-The slash menu stays out of the way in code blocks, in frontmatter and in the middle of words and paths such as `a/b`.
+The slash menu stays out of the way in code blocks, in frontmatter and in the middle of words and paths such as `a/b`. In a table cell it offers only inline items (links, embeds, comments, date and time, tags, inline math), since a Markdown table cell cannot hold headings, lists or other blocks.
 
 ## Turn into
 

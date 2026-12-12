@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- **Tables:** the block handles (`+` and `⋮⋮`) and the *Type / to insert a block* hint no longer show inside table cells, where Obsidian edits each cell in an editor of its own. The table itself still has its handles, as one block.
+- **Slash menu in a table cell** offers only what fits in a cell: links, embeds, links to headings and blocks, comments, the date and time, tags, inline math and your pinned commands. Headings, lists and other blocks, which a Markdown table cannot hold, are left out there.
+
 ## 0.5.0
 
 - **New module: Columns.** `/2 columns` and `/3 columns` put blocks side by side. Columns are callouts (`> [!columns]` with `> > [!column]` inside), so notes stay readable without Quire and links inside them count; `> > [!column|60]` sets a width in percent. The layout is CSS on Obsidian's own callouts, the same in Live Preview and Reading view, and columns stack in narrow panes.
