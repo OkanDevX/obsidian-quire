@@ -84,6 +84,8 @@ class BlockHandles implements PluginValue {
 	update(update: ViewUpdate): void {
 		if (update.geometryChanged) this.measureMargin();
 		if (this.drag?.active) return;
+		// Selected text has the selection toolbar; the handles would only sit on top of its highlight.
+		if (this.hasSelection()) return this.hide();
 		if (update.docChanged || update.geometryChanged) this.hide();
 		if (update.docChanged || update.geometryChanged || update.selectionSet || update.focusChanged) {
 			// Reading positions is not allowed during an update, so wait for the measure phase.
@@ -119,6 +121,10 @@ class BlockHandles implements PluginValue {
 		this.view.scrollDOM.removeEventListener("scroll", this.onScroll);
 		this.dom.remove();
 		this.indicator.remove();
+	}
+
+	private hasSelection(): boolean {
+		return this.view.state.selection.ranges.some((r) => !r.empty);
 	}
 
 	/** Handles are shown in note tabs only: not in canvas cards, hover previews or embeds. */
@@ -196,7 +202,7 @@ class BlockHandles implements PluginValue {
 	/* -------------------------- showing the handles -------------------------- */
 
 	private readonly onMouseMove = (event: MouseEvent) => {
-		if (this.drag || !this.isActive()) return;
+		if (this.drag || !this.isActive() || this.hasSelection()) return;
 		if (event.target instanceof Node && this.dom.contains(event.target)) return;
 		const lineNo = this.lineAtY(event.clientY);
 		let block = lineNo === null ? null : handleBlockAt(this.view.state.doc, lineNo);

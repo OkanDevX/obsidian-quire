@@ -6,6 +6,7 @@
   - **Zoom into a block:** <kbd>Ctrl</kbd>+<kbd>.</kbd> shows only the list item under the cursor with its nested items, or a heading with its section. A breadcrumb leads back out, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> zooms out one level, and a click on a bullet or *Zoom in* in the block menu zooms in too. Nothing is written to the note.
   - **Smart select all:** <kbd>Ctrl</kbd>+<kbd>A</kbd> selects the line's text, then the block with its nested items, then the whole note.
   - **Keep the cursor after bullets:** the cursor never lands before a list item's bullet or checkbox.
+- The block handles (`+` and `⋮⋮`) hide while text is selected, where the selection toolbar is shown, so they no longer sit on top of the selection's highlight.
 
 ## 0.3.1
 
