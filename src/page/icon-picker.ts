@@ -1,5 +1,5 @@
-import { type App, getIconIds, Modal, Platform, setIcon, type TFile } from "obsidian";
-import { ICON_COLORS, iconColorCss, KEYS, LUCIDE_PREFIX, linkValue } from "./cover-source";
+import { type App, getIconIds, Modal, Platform, setIcon } from "obsidian";
+import { ICON_COLORS, iconColorCss, LUCIDE_PREFIX, linkValue } from "./cover-source";
 import { EMOJI, type EmojiRow } from "./emoji-data";
 import type { PageHeader } from "./page-header";
 import { pastedImage, renderDropZone, saveImage } from "./upload";
@@ -36,7 +36,17 @@ const EMOJI_LIST = Platform.isWin ? EMOJI.filter((e) => !HIDDEN_ON_WINDOWS.test(
 
 const ICON_PAGE = 240;
 
-/** Picks the page icon: any emoji, a line icon from Obsidian's icon set, or an image. */
+/** What an icon is picked for: a note's page icon, a folder, any other file. */
+export interface IconTarget {
+	/** Path that uploads and image links are relative to. */
+	sourcePath: string;
+	/** The icon it has now, as stored (emoji, `lucide:<name>` or an image link). */
+	current(): string | null;
+	set(icon: string, color: string | null): Promise<void>;
+	remove(): Promise<void>;
+}
+
+/** Picks an icon: any emoji, a line icon from Obsidian's icon set, or an image. */
 export class IconPickerModal extends Modal {
 	private bodyEl!: HTMLElement;
 	private readonly tabButtons = new Map<Tab, HTMLElement>();
@@ -45,7 +55,7 @@ export class IconPickerModal extends Modal {
 	constructor(
 		app: App,
 		private readonly header: PageHeader,
-		private readonly file: TFile,
+		private readonly target: IconTarget,
 	) {
 		super(app);
 	}
@@ -62,11 +72,11 @@ export class IconPickerModal extends Modal {
 			button.addEventListener("click", () => this.show(tab.id));
 			this.tabButtons.set(tab.id, button);
 		}
-		const current = this.app.metadataCache.getFileCache(this.file)?.frontmatter?.[KEYS.icon];
+		const current = this.target.current();
 		if (current != null) {
 			const remove = tabs.createEl("button", { cls: "quire-tab quire-tab-remove", text: "Remove" });
 			remove.addEventListener("click", () => {
-				void this.header.removeIcon(this.file);
+				void this.target.remove();
 				this.close();
 			});
 		}
@@ -99,7 +109,7 @@ export class IconPickerModal extends Modal {
 	}
 
 	private async choose(icon: string, color: string | null = null): Promise<void> {
-		await this.header.setProps(this.file, { [KEYS.icon]: icon, [KEYS.iconColor]: color });
+		await this.target.set(icon, color);
 		await this.header.rememberIcon(icon);
 		this.close();
 	}
@@ -326,8 +336,8 @@ export class IconPickerModal extends Modal {
 	}
 
 	private async upload(f: File): Promise<void> {
-		const created = await saveImage(this.app, f, this.file.path, "Icon");
-		if (created) await this.choose(linkValue(this.app, created, this.file.path));
+		const created = await saveImage(this.app, f, this.target.sourcePath, "Icon");
+		if (created) await this.choose(linkValue(this.app, created, this.target.sourcePath));
 	}
 }
 

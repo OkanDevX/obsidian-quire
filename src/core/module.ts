@@ -11,12 +11,13 @@ import { type Command, Component, type SettingDefinitionItem } from "obsidian";
 import type QuirePlugin from "../main";
 import type { ModuleId } from "./data";
 
-export type Category = "writing" | "formatting" | "page";
+export type Category = "writing" | "formatting" | "page" | "files";
 
 export const CATEGORIES: { id: Category; name: string }[] = [
 	{ id: "writing", name: "Writing" },
 	{ id: "formatting", name: "Formatting" },
 	{ id: "page", name: "Page" },
+	{ id: "files", name: "Files" },
 ];
 
 /** Another plugin that does the same job as a module. */
@@ -48,6 +49,9 @@ export abstract class QuireModule extends Component {
 	editorExtensions(): Extension[] {
 		return [];
 	}
+
+	/** Called after any setting changed and was saved, while the module is on. */
+	onSettingsChanged(): void {}
 
 	/** Settings shown on the module's page, under its on/off switch. */
 	settingItems(): SettingDefinitionItem[] {

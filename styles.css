@@ -918,3 +918,54 @@ body.quire-hide-properties .metadata-container:has(.metadata-property):not(
 	color: var(--text-muted);
 	font-variant-numeric: tabular-nums;
 }
+
+/* File icons: in the file explorer, in tabs and in front of links */
+
+.quire-small-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	line-height: 1;
+}
+
+.quire-small-icon.is-line svg {
+	width: var(--icon-s);
+	height: var(--icon-s);
+	stroke-width: var(--icon-s-stroke-width);
+}
+
+.quire-small-icon.is-image img {
+	width: var(--icon-s);
+	height: var(--icon-s);
+	object-fit: cover;
+	border-radius: var(--radius-s);
+}
+
+.quire-small-icon.is-emoji {
+	font-size: var(--icon-s);
+}
+
+.quire-explorer-icon,
+.quire-tab-icon {
+	margin-inline-end: var(--size-4-1);
+}
+
+.quire-link-icon {
+	vertical-align: -0.125em;
+	margin-inline-end: 0.2em;
+}
+
+.quire-link-icon.is-line svg,
+.quire-link-icon.is-image img {
+	width: 1em;
+	height: 1em;
+}
+
+.quire-link-icon.is-emoji {
+	font-size: 0.95em;
+}
+
+.quire-rule-icon {
+	margin-inline-end: var(--size-4-2);
+}

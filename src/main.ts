@@ -12,6 +12,7 @@ import { BlockHandlesModule } from "./modules/block-handles";
 import { ColorsModule } from "./modules/colors";
 import { CoversModule } from "./modules/covers";
 import { FormattingModule } from "./modules/formatting";
+import { FileIconsModule } from "./modules/file-icons";
 import { PageIconsModule } from "./modules/page-icons";
 import { SelectionToolbarModule } from "./modules/selection-toolbar";
 import { SlashMenuModule } from "./modules/slash-menu";
@@ -22,6 +23,7 @@ export default class QuirePlugin extends Plugin {
 	data!: QuireData;
 	modules: QuireModule[] = [];
 	pageHeader!: PageHeader;
+	settingTab!: QuireSettingTab;
 
 	/** Editor extensions, registered once and filled again whenever a module or setting changes. */
 	private readonly editorExtensions: Extension[] = [];
@@ -46,11 +48,13 @@ export default class QuirePlugin extends Plugin {
 			new ColorsModule(this),
 			new CoversModule(this),
 			new PageIconsModule(this),
+			new FileIconsModule(this),
 		];
 
 		this.registerEditorExtension(this.editorExtensions);
 		this.registerEditorSuggest(new SlashMenu(this));
-		this.addSettingTab(new QuireSettingTab(this.app, this));
+		this.settingTab = new QuireSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
 		this.applyModules();
 	}
 
@@ -72,6 +76,7 @@ export default class QuirePlugin extends Plugin {
 		await this.saveData(this.data);
 		this.refreshEditors();
 		if (this.loaded.has(this.pageHeader)) this.pageHeader.refresh();
+		for (const module of this.modules) if (this.loaded.has(module)) module.onSettingsChanged();
 	}
 
 	/** Copies the settings of Blockwise and Canopy again, on request. */

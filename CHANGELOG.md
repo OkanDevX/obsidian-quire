@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- **New module: File icons.** Icons for notes, folders and other files in the file explorer, in tabs and in front of links (Live Preview and Reading view). It replaces Iconize, and the settings warn when Iconize is also on.
+  - A note's icon is its page icon (`icon` in the frontmatter). Folders and other files keep theirs in Quire's settings, and keep them when renamed or moved.
+  - **Folder rules** give every note in a folder an icon, unless the note has its own.
+  - **Import from Iconize** copies Lucide icons and emoji.
+  - *Add icon* / *Change icon* in the file explorer's menu, and the command **Change icon of the current file**.
+- The icon picker now works for any file or folder, not only a note's page icon.
+- Settings have a new **Files** category.
+
 ## 0.2.0
 
 - **The slash menu shows everything a note can hold.** With nothing typed, it lists 38 items under category headings: basic blocks, media, notes and links, advanced blocks and inline items. New items: Image, Video, Audio, PDF, File, Web embed, Web bookmark, New note, Link to heading, Link to block, Canvas, Mermaid diagram, Base, Search results, Comment, Now, Tag, Inline math and Footnote. Template, Excalidraw drawing and Dataview query appear when their plugin is on, and a callout of every type is found by typing its name, for example `/warn`.

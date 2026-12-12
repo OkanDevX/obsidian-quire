@@ -16,6 +16,7 @@ export const MODULE_IDS = [
 	"colors",
 	"covers",
 	"page-icons",
+	"file-icons",
 ] as const;
 
 export type ModuleId = (typeof MODULE_IDS)[number];
@@ -45,8 +46,29 @@ export interface QuireData {
 		lastUsed: ColorChoice | null;
 	};
 	page: PageSettings;
+	icons: IconSettings;
 	/** Set once the settings of Blockwise and Canopy have been looked for and copied. */
 	imported: boolean;
+}
+
+/** An icon as stored: emoji, `lucide:<name>` or an image link, and a color for line icons. */
+export interface StoredIcon {
+	icon: string;
+	color: string | null;
+}
+
+/** Every note in `folder`, and in its subfolders, gets this icon unless it has its own. */
+export interface FolderRule extends StoredIcon {
+	folder: string;
+}
+
+export interface IconSettings {
+	showInExplorer: boolean;
+	showInTabs: boolean;
+	showInLinks: boolean;
+	/** Icons of folders and files, by path. Notes keep theirs in their frontmatter instead. */
+	paths: Record<string, StoredIcon>;
+	rules: FolderRule[];
 }
 
 export const DEFAULT_DATA: QuireData = {
@@ -57,6 +79,7 @@ export const DEFAULT_DATA: QuireData = {
 	formatting: { shortcuts: true },
 	colors: { lastUsed: null },
 	page: DEFAULT_PAGE_SETTINGS,
+	icons: { showInExplorer: true, showInTabs: true, showInLinks: true, paths: {}, rules: [] },
 	imported: false,
 };
 
@@ -71,6 +94,7 @@ export function withDefaults(saved: Partial<QuireData> | null): QuireData {
 	data.formatting = { ...data.formatting, ...saved.formatting };
 	data.colors = { ...data.colors, ...saved.colors };
 	data.page = { ...data.page, ...saved.page };
+	data.icons = { ...data.icons, ...saved.icons };
 	data.imported = saved.imported ?? false;
 	return data;
 }

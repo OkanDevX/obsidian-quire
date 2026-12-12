@@ -11,7 +11,7 @@ import type QuirePlugin from "../main";
 import { CoverPickerModal } from "./cover-picker";
 import { KEYS } from "./cover-source";
 import { CoverController } from "./cover-view";
-import { IconPickerModal } from "./icon-picker";
+import { type IconTarget, IconPickerModal } from "./icon-picker";
 import type { PageSettings } from "./settings";
 
 const HIDE_PROPERTIES_CLASS = "quire-hide-properties";
@@ -74,7 +74,20 @@ export class PageHeader extends Component {
 	}
 
 	openIconPicker(file: TFile): void {
-		new IconPickerModal(this.app, this, file).open();
+		this.pickIcon({
+			sourcePath: file.path,
+			current: () => {
+				const value: unknown = this.frontmatter(file)?.[KEYS.icon];
+				return value == null ? null : String(value);
+			},
+			set: (icon, color) => this.setProps(file, { [KEYS.icon]: icon, [KEYS.iconColor]: color }),
+			remove: () => this.removeIcon(file),
+		});
+	}
+
+	/** Opens the icon picker for any target: a note, a folder, another file. */
+	pickIcon(target: IconTarget): void {
+		new IconPickerModal(this.app, this, target).open();
 	}
 
 	async removeCover(file: TFile): Promise<void> {

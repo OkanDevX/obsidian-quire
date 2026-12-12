@@ -27,6 +27,8 @@ Each part of Quire is a module. Open *Settings → Quire*, pick a module, and sw
 | **Page** | | |
 | [Covers](#covers-and-page-icons) | A cover image, color or gradient at the top of a note, with a soft fade | Pixel Banner, Banners |
 | [Page icons](#covers-and-page-icons) | An emoji, line icon or image above the note's title | |
+| **Files** | | |
+| [File icons](#file-icons) | Icons for notes, folders and files in the file explorer, in tabs and in front of links, with folder rules | Iconize |
 
 ### When another plugin does the same job
 
@@ -266,6 +268,28 @@ icon_color: blue  # optional, for lucide icons
 
 *Add cover* and *Add icon* are also in a note's file menu (right-click the tab or the file).
 
+## File icons
+
+The **File icons** module shows icons where you find your notes, as Notion shows page icons everywhere:
+
+- **File explorer:** next to the names of notes, folders and other files.
+- **Tabs:** in front of the note's name.
+- **Links:** in front of `[[links]]` to notes that have an icon, in Live Preview and Reading view, like Notion's page mentions. Embeds are left alone, and a link shows its Markdown without an icon while the cursor is in it.
+
+Pick an icon from the file explorer's right-click menu (*Add icon* / *Change icon*), or with **Change icon of the current file**. It is the same picker as for page icons: every emoji, Obsidian's line icons in theme colors, or your own image.
+
+Where icons are kept:
+
+| For | Stored in |
+| --- | --- |
+| A note | Its frontmatter, `icon` and `icon_color`, the same as its page icon, so it travels with the note |
+| A folder or another file | Quire's settings, by path. Renaming or moving keeps the icon. |
+| Every note in a folder | A **folder rule** in *Settings → Quire → File icons*. A note with an icon of its own keeps it; in nested folders, the closest rule wins. |
+
+### Coming from Iconize
+
+*Settings → Quire → File icons → Import icons from Iconize* copies the icons you set with Iconize. Lucide icons (`LiBox`…) and emoji carry over; icons from other icon packs have no match in Obsidian's icon set and are skipped, and the import says how many. Iconize's name rules are not copied: add folder rules instead. Your notes are not changed. Afterwards, turn Iconize off; the module's page offers a button for it.
+
 ## Settings
 
 *Settings → Quire* lists the modules by category. Each entry shows whether the module is on; open it to switch it, see whether another plugin overlaps, and change its options:
@@ -274,6 +298,7 @@ icon_color: blue  # optional, for lucide icons
 - **Block actions** and **Formatting:** turn each group of keyboard shortcuts on or off. Every action is also a command, so you can give it another hotkey in *Settings → Hotkeys*.
 - **Covers:** style (full width or inset), default height, and the fade's size, strength and curve.
 - **Page icons:** icon size.
+- **File icons:** where icons show (file explorer, tabs, links), folder rules, and the import from Iconize.
 - **Cover and icon display:** where covers and icons show (Reading view, Live Preview, Source mode), the *Add cover* / *Add icon* buttons on hover, and whether to hide their keys in the Properties view.
 - **General:** the callout type of new callouts and toggles (default `note`), and a button that imports the settings of Blockwise and Canopy again.
 
